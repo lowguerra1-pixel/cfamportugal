@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baralho da Constelação Familiar — Finalizar compra</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1688358042399531');fbq('track','PageView');fbq('track','InitiateCheckout',{value:19,currency:'EUR',content_name:'Baralho da Constelação Familiar'});
+</script>
+<style>
+:root{--roxo:#49305F;--roxo-esc:#2E1D3D;--ouro:#A6810C;--creme:#F6ECDD;--fundo:#EEF3F4;--txt:#212529;--sub:#6B7280;--borda:#E3E6EA}
+*{box-sizing:border-box}
+body{margin:0;font-family:'DM Sans',system-ui,sans-serif;background:var(--fundo);color:var(--txt);font-size:15px}
+.topo{position:sticky;top:0;z-index:5;background:var(--creme)}
+.topo-in{max-width:840px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.topo .ic{width:40px;height:40px;border-radius:8px;border:1px solid #E4D6BF;display:grid;place-items:center;font-size:20px}
+.topo .txt{flex:1;font-size:14px}
+.timer{display:flex;gap:6px}
+.timer div{width:46px;height:46px;border:1px solid #E4D6BF;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:17px;line-height:1}
+.timer small{font-size:8px;font-weight:500;margin-top:3px;letter-spacing:.04em}
+.wrap{max-width:840px;margin:0 auto;padding:16px}
+.banner{background:#F7F0E3;border:6px solid #fff;border-radius:12px;display:grid;grid-template-columns:1.15fr 1fr;align-items:center;overflow:hidden;margin-bottom:14px;position:relative}
+.banner .esq{padding:22px 10px 20px 26px;text-align:center}
+.banner h1{font-family:'Cinzel',serif;color:var(--roxo-esc);font-size:32px;line-height:1.08;margin:0 0 10px}
+.faixa{display:inline-block;background:var(--roxo-esc);color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;padding:6px 14px;border-radius:3px;margin-bottom:14px}
+.icones{display:flex;justify-content:center;gap:16px;font-size:11px;color:var(--roxo-esc);font-weight:500}
+.icones div{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:64px;line-height:1.2}
+.icones span{font-size:22px}
+.banner .dir{position:relative;height:100%;min-height:220px}
+.banner .dir img{width:100%;height:100%;object-fit:contain;padding:10px}
+.selo{position:absolute;right:14px;bottom:14px;background:var(--roxo-esc);color:#fff;border:2px solid #C9A646;border-radius:6px;padding:6px 14px;text-align:center}
+.selo small{display:block;font-size:10px;font-weight:700;letter-spacing:.05em}
+.selo b{font-family:'Cinzel',serif;font-size:26px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:14px;align-items:start}
+.card{background:#fff;border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.prod{display:flex;align-items:center;gap:14px}
+.prod img{width:64px;height:48px;object-fit:cover;border-radius:6px;background:#F7F0E3}
+.prod b{font-size:14px;color:#3D4B5C}
+label{display:block;font-size:13px;margin:14px 0 6px;color:#374151}
+input[type=email],input[type=text],input[type=tel]{width:100%;height:48px;border:1px solid var(--borda);border-radius:8px;padding:0 14px;font:inherit;font-size:16px}
+input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
+.tel{display:flex;border:1px solid var(--borda);border-radius:8px;overflow:hidden}
+.tel span{display:flex;align-items:center;padding:0 12px;background:#F9FAFB;border-right:1px solid var(--borda);font-size:14px;white-space:nowrap}
+.tel input{border:0;border-radius:0}
+.oferta{border-top:1px solid var(--borda);margin-top:18px;padding-top:14px}
+.oferta .preco{font-size:24px;font-weight:700}
+.oferta small{color:var(--sub)}
+#pagamento{margin-top:6px;min-height:120px}
+.demo{border:1px dashed var(--borda);border-radius:8px;padding:14px;color:var(--sub);font-size:13px;background:#FAFAFB}
+.demo .mt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.demo .mt div{border:1px solid var(--borda);border-radius:8px;padding:10px;font-size:13px;color:var(--txt);background:#fff}
+.demo .mt div:first-child{border:2px solid var(--roxo)}
+.bump{border:2px dashed #E9C46A;border-radius:8px;margin-top:14px;overflow:hidden;background:#fff;cursor:pointer}
+.bump.on{border-style:solid;border-color:var(--ouro)}
+.bump .corpo{padding:14px 18px}
+.bump h3{margin:0 0 10px;color:var(--ouro);font-size:15px}
+.bump .linha{display:flex;gap:10px;align-items:flex-start}
+.bump img{width:58px;height:58px;border-radius:6px;object-fit:cover;flex:none}
+.bump p{margin:0;font-size:14px;line-height:1.45}
+.bump .preco{font-weight:700;margin-top:10px;font-size:15px}
+.bump .pe{background:#FFF8D6;border-top:1px dashed #E9C46A;padding:10px 18px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+.bump input{width:18px;height:18px;accent-color:var(--ouro);margin:0}
+.resumo{border-top:1px solid var(--borda);margin-top:18px;padding-top:14px}
+.resumo .l{display:flex;justify-content:space-between;font-size:14px;margin:6px 0}
+.resumo .t{font-size:20px;font-weight:700;margin-top:10px}
+.btn{width:100%;height:54px;border:0;border-radius:8px;background:var(--roxo);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px}
+.btn:disabled{opacity:.6;cursor:wait}
+.erro{color:#B42318;font-size:13px;margin-top:8px;min-height:18px}
+.seguro{text-align:center;color:var(--sub);font-size:12px;margin-top:10px}
+.lado .card{padding:14px}
+.garantir{background:var(--roxo-esc);color:#fff;border-radius:12px;padding:14px;margin-bottom:14px;text-align:center}
+.garantir img{width:100%;border-radius:8px;background:#F7F0E3}
+.garantir h4{font-family:'Cinzel',serif;font-size:13px;margin:10px 0 8px;color:#E9C46A}
+.garantir ul{list-style:none;padding:0;margin:0;text-align:left;font-size:11.5px;line-height:1.4}
+.garantir li{margin:5px 0;display:flex;gap:6px}
+.garantir li:before{content:"✓";color:#E9C46A;font-weight:700}
+.dep p{font-size:13px;line-height:1.45;margin:8px 0 12px}
+.estrelas{color:#F5B400;font-size:13px;text-align:right}
+.autor{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:#3D4B5C}
+.av{width:34px;height:34px;border-radius:50%;background:#EDE5F3;color:var(--roxo);display:grid;place-items:center;font-size:12px;flex:none}
+@media (max-width:760px){
+  .grid{grid-template-columns:1fr}
+  .lado{display:grid;grid-template-columns:1fr;gap:0}
+  /* cabeçalho do contador: 1 linha, compacto */
+  .topo-in{padding:8px 12px;gap:10px}
+  .topo .ic{display:none}
+  .topo .txt{font-size:13.5px;font-weight:700;line-height:1.25}
+  .timer{gap:5px}
+  .timer div{width:40px;height:40px;font-size:15px}
+  .timer div:first-child{display:none} /* horas: sempre 0 num contador de 15 min */
+  .timer small{font-size:9px}
+  .wrap{padding:12px}
+  /* banner compacto lado a lado: o formulário já aparece na 1ª tela */
+  .banner{grid-template-columns:40% 1fr;border-width:4px;margin-bottom:12px}
+  .banner .dir{order:-1;min-height:0;height:auto}
+  .banner .dir img{padding:6px;max-height:170px}
+  .banner .esq{padding:12px 12px 12px 4px;text-align:left}
+  .banner h1{font-size:19px;line-height:1.12;margin-bottom:8px}
+  .faixa{font-size:9.5px;line-height:1.35;padding:5px 8px;margin-bottom:0}
+  .icones{display:none}
+  .selo{right:6px;bottom:6px;padding:3px 9px;border-width:1.5px}
+  .selo small{font-size:8px}
+  .selo b{font-size:18px}
+  .prod{display:none} /* repetia o banner */
+  .card{padding:16px 14px;margin-bottom:12px}
+  label{margin:12px 0 5px}
+  .oferta{margin-top:16px;padding-top:12px}
+  .oferta .preco{font-size:22px}
+  /* order bumps mais enxutos */
+  .bump{margin-top:12px}
+  .bump .corpo{padding:12px 14px}
+  .bump h3{font-size:14px;line-height:1.3;margin-bottom:8px}
+  .bump img{width:52px;height:52px}
+  .bump p{font-size:13.5px;line-height:1.4}
+  .bump .preco{margin-top:8px;font-size:14.5px}
+  .bump .pe{padding:11px 14px}
+  .bump input{width:20px;height:20px}
+  .resumo .l{gap:12px}
+  .resumo .l span:last-child{white-space:nowrap}
+  .btn{height:56px;font-size:17px}
+  .garantir img{display:none} /* imagem repetida do produto */
+  .garantir h4{margin-top:2px}
+  .garantir ul{font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="topo"><div class="topo-in">
+  <div class="ic">⏱</div><div class="txt">Oferta por tempo limitado!</div>
+  <div class="timer"><div><span id="th">0</span><small>HORAS</small></div><div><span id="tm">15</span><small>MIN</small></div><div><span id="ts">00</span><small>SEG</small></div></div>
+</div></div>
+
+<div class="wrap">
+  <section class="banner" aria-label="Baralho da Constelação Familiar">
+    <div class="esq">
+      <h1>Baralho da Constelação Familiar</h1>
+      <div class="faixa">250 CARTAS TERAPÊUTICAS + MANUAL COMPLETO</div>
+      <div class="icones">
+        <div><span>⏱</span>Acesso imediato</div>
+        <div><span>⬇</span>Material digital</div>
+        <div><span>∞</span>Acesso vitalício</div>
+        <div><span>✎</span>Pronto a aplicar</div>
+      </div>
+    </div>
+    <div class="dir">
+      <img src="/images/produto/kit-completo.webp" alt="Kit completo do Baralho da Constelação Familiar">
+      <div class="selo"><small>POR APENAS</small><b>19 €</b></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <main>
+      <div class="card prod">
+        <img src="/images/produto/kit-completo-300.webp" alt="">
+        <b>Baralho da Constelação Familiar</b>
+      </div>
+
+      <form class="card" id="form" novalidate>
+        <label for="email">E-mail</label>
+        <input type="email" id="email" placeholder="O teu melhor e-mail" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
+        <label for="nome">Nome completo</label>
+        <input type="text" id="nome" placeholder="O teu nome" autocomplete="name" autocapitalize="words" enterkeyhint="next" required>
+        <label for="tel">Telemóvel</label>
+        <div class="tel"><span>🇵🇹 +351</span><input type="tel" id="tel" placeholder="912 345 678" autocomplete="tel-national" inputmode="numeric" enterkeyhint="done"></div>
+
+        <div class="oferta">
+          <div class="preco">19,00 €</div>
+          <small>Pagamento único · Acesso vitalício</small>
+        </div>
+
+        <label>Forma de pagamento</label>
+        <div id="pagamento"></div>
+
+        <div id="bumps"></div>
+
+        <div class="resumo">
+          <div id="linhas"></div>
+          <div class="l t"><span>Total</span><span id="total">19,00 €</span></div>
+        </div>
+
+        <button class="btn" id="btn" type="submit">Confirmar compra</button>
+        <div class="erro" id="erro" role="alert"></div>
+        <div class="seguro">🔒 Compra segura · Pagamento processado pelo Stripe</div>
+      </form>
+    </main>
+
+    <aside class="lado">
+      <div class="garantir">
+        <img src="/images/produto/kit-completo-300.webp" alt="">
+        <h4>AO GARANTIR HOJE</h4>
+        <ul>
+          <li>Acesso imediato</li>
+          <li>Download vitalício</li>
+          <li>Material pronto para impressão</li>
+          <li>Uso pessoal ou em sessão</li>
+          <li>Funciona presencial ou online</li>
+          <li>Garantia incondicional de 7 dias</li>
+        </ul>
+      </div>
+      <div class="card dep"><div class="estrelas">★★★★★</div><p>Eu tinha medo de conduzir mal a sessão. Com os roteiros e as cartas, sinto muito mais segurança em cada atendimento.</p><div class="autor"><div class="av">FL</div>Fernanda L., Consteladora Familiar</div></div>
+      <div class="card dep"><div class="estrelas">★★★★★</div><p>Achava que precisava de muita experiência para aplicar. O passo a passo deu-me confiança desde a primeira sessão.</p><div class="autor"><div class="av">DS</div>Daniel S., Constelador Iniciante</div></div>
+      <div class="card dep"><div class="estrelas">★★★★★</div><p>As perguntas e o genograma facilitam muito o acesso às dinâmicas familiares sem forçar o cliente.</p><div class="autor"><div class="av">LR</div>Luciana R., Terapeuta Integrativa</div></div>
+      <div class="card dep"><div class="estrelas">★★★★★</div><p>Eu bloqueava na abertura da sessão. Com o roteiro, tudo flui naturalmente do início ao fecho.</p><div class="autor"><div class="av">CF</div>Cláudia F., Terapeuta Holística</div></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const PRINCIPAL = {id:'cfam_baralho', nome:'Baralho da Constelação Familiar', valor:1900};
+const BUMPS = [
+  {id:'cfam_bump_empresarial', nome:'Constelação Empresarial e Profissional – Cobre Mais!', desc:'60 cartas do sistema organizacional + 4 tiragens prontas. Cobra mais a atender empresas!', img:'/images/checkout/bump-empresarial.webp', valor:390},
+  {id:'cfam_bump_kitclinico', nome:'Kit Clínico da Consteladora – Atenda e Cobre como Profissional', desc:'Para quem tem dificuldade em cobrar! Potencia os teus resultados e fideliza mais clientes!', img:'/images/checkout/bump-kitclinico.webp', valor:390},
+  {id:'cfam_bump_genograma', nome:'Genograma Vivo + Diário do Campo 90 Dias', desc:'Mapa preenchível de 4 gerações com todos os símbolos sistémicos, mais 90 dias de registo. RECOMENDADO!', img:'/images/checkout/bump-genograma.webp', valor:390},
+  {id:'cfam_bump_combo', nome:'Combo Baralho Constelação Familiar – TODOS OS PRODUTOS COM DESCONTO', desc:'Todos os produtos sobre o Baralho da Constelação Familiar num único COMBO!', img:'/images/checkout/bump-combo.webp', valor:936},
+];
+const sel = new Set();
+const eur = c => (c/100).toFixed(2).replace('.', ',') + ' €';
+const $ = id => document.getElementById(id);
+
+const box = $('bumps');
+BUMPS.forEach(b => {
+  const el = document.createElement('div');
+  el.className = 'bump';
+  el.innerHTML = `<div class="corpo"><h3>${b.nome}</h3><div class="linha"><img src="${b.img}" alt=""><p>${b.desc}</p></div><div class="preco">+ ${eur(b.valor)}</div></div><label class="pe" style="margin:0;color:inherit;font-size:14px"><input type="checkbox"> Quero levar também!</label>`;
+  const cb = el.querySelector('input');
+  el.addEventListener('click', e => { if (e.target.closest('label')) return; cb.checked = !cb.checked; atualizar(b.id, cb.checked, el); });
+  cb.addEventListener('change', () => atualizar(b.id, cb.checked, el));
+  box.appendChild(el);
+});
+function atualizar(id, on, el){ on ? sel.add(id) : sel.delete(id); el.classList.toggle('on', on); render(); }
+function total(){ return PRINCIPAL.valor + BUMPS.filter(b => sel.has(b.id)).reduce((s,b) => s + b.valor, 0); }
+function render(){
+  const itens = [PRINCIPAL, ...BUMPS.filter(b => sel.has(b.id))];
+  $('linhas').innerHTML = itens.map(i => `<div class="l"><span>${i.nome}</span><span>${eur(i.valor)}</span></div>`).join('');
+  $('total').textContent = eur(total());
+  if (window.elements) elements.update({amount: total()});
+}
+render();
+
+let fim = Date.now() + 15*60*1000;
+setInterval(() => { let r = Math.max(0, fim - Date.now()); if (!r) fim = Date.now() + 15*60*1000;
+  $('th').textContent = Math.floor(r/3600000); $('tm').textContent = String(Math.floor(r/60000)%60).padStart(2,'0'); $('ts').textContent = String(Math.floor(r/1000)%60).padStart(2,'0'); }, 1000);
+
+let stripe = null;
+(async () => {
+  try {
+    const r = await fetch('/api/pagamento');
+    if (!r.ok) throw 0;
+    const cfg = await r.json();
+    if (cfg.produtos) {
+      if (cfg.produtos[PRINCIPAL.id]) PRINCIPAL.valor = cfg.produtos[PRINCIPAL.id].valor;
+      BUMPS.forEach(b => { if (cfg.produtos[b.id]) b.valor = cfg.produtos[b.id].valor; });
+      render();
+    }
+    stripe = Stripe(cfg.publishableKey, {locale: 'pt'});
+    window.elements = stripe.elements({
+      mode: 'payment', amount: total(), currency: 'eur',
+      fonts: [{cssSrc: 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap'}],
+      appearance: {theme: 'stripe', variables: {colorPrimary: '#49305F', fontFamily: 'DM Sans, sans-serif', borderRadius: '8px', colorText: '#212529'}}
+    });
+    elements.create('payment', {layout: {type: 'tabs', defaultCollapsed: false}}).mount('#pagamento');
+  } catch (e) {
+    $('pagamento').innerHTML = '<div class="demo"><div class="mt"><div>💳 Cartão</div><div>📱 MB WAY</div><div>🏧 Multibanco</div></div>Pré-visualização: aqui aparece o formulário de pagamento seguro do Stripe.</div>';
+  }
+})();
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('erro').textContent = '';
+  const email = $('email').value.trim(), nome = $('nome').value.trim(), tel = $('tel').value.replace(/\D/g,'');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('erro').textContent = 'Indica um e-mail válido.'; $('email').focus(); return; }
+  if (nome.length < 2) { $('erro').textContent = 'Indica o teu nome.'; $('nome').focus(); return; }
+  if (!stripe) { $('erro').textContent = 'Pré-visualização: o pagamento ainda não está ligado.'; return; }
+  const btn = $('btn'); btn.disabled = true; btn.textContent = 'A processar…';
+  try {
+    const {error: errSubmit} = await elements.submit();
+    if (errSubmit) throw errSubmit;
+    if (window.fbq) fbq('track', 'AddPaymentInfo', {value: total()/100, currency: 'EUR'});
+    const r = await fetch('/api/pagamento', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email, nome, telefone: tel ? '+351' + tel : '', bumps: [...sel], utm: location.search.slice(1)})});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erro);
+    const {error} = await stripe.confirmPayment({
+      elements, clientSecret: d.clientSecret,
+      confirmParams: {return_url: location.origin + '/obrigado/' + location.search,
+        payment_method_data: {billing_details: {name: nome, email, phone: tel ? '+351' + tel : undefined}}}
+    });
+    if (error) throw error;
+  } catch (err) {
+    $('erro').textContent = err.message || 'Não foi possível concluir o pagamento. Tenta novamente.';
+    btn.disabled = false; btn.textContent = 'Confirmar compra';
+  }
+});
+</script>
+</body>
+</html>
