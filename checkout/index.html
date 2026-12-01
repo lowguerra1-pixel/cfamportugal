@@ -266,13 +266,21 @@ let stripe = null;
       fonts: [{cssSrc: 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap'}],
       appearance: {theme: 'stripe', variables: {colorPrimary: '#49305F', fontFamily: 'DM Sans, sans-serif', borderRadius: '8px', colorText: '#212529'}}
     });
-    elements.create('payment', {
+    const pagEl = elements.create('payment', {
       // lista vertical com radio (estilo Hotmart): sem abas e sem o menu 'Mais' escondido
       layout: {type: 'accordion', defaultCollapsed: false, radios: true, spacedAccordionItems: false, visibleAccordionItemsCount: 0},
       // MB WAY primeiro e já aberto (o campo dele é só o telemóvel, não esconde as outras opções)
       paymentMethodOrder: ['mb_way', 'apple_pay', 'google_pay', 'card', 'multibanco'],
       wallets: {applePay: 'auto', googlePay: 'auto'}
-    }).mount('#pagamento');
+    });
+    pagEl.mount('#pagamento');
+    // copia o telemóvel do nosso formulário para o campo do MB WAY (a pessoa não precisa de escrever duas vezes)
+    const telPT = () => { let d = $('tel').value.replace(/\D/g, ''); if (d.length === 12 && d.startsWith('351')) d = d.slice(3); return d.length === 9 ? '+351' + d : ''; };
+    let ultimoTel = '';
+    const copiarTel = () => { const t = telPT(); if (t && t !== ultimoTel) { ultimoTel = t; pagEl.update({defaultValues: {billingDetails: {phone: t}}}); } };
+    $('tel').addEventListener('input', copiarTel);
+    $('tel').addEventListener('change', copiarTel);
+    pagEl.on('ready', copiarTel);
   } catch (e) {
     $('pagamento').innerHTML = '<div class="demo"><div class="mt"><div>📱 MB WAY</div><div>💳 Cartão</div><div>🏧 Multibanco</div></div>Pré-visualização: aqui aparece o formulário de pagamento seguro do Stripe.</div>';
   }
