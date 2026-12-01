@@ -58,7 +58,8 @@ export default async (req) => {
       amount: total,
       currency: "eur",
       customer: cliente.id,
-      automatic_payment_methods: { enabled: true },
+      // mesmos métodos do checkout (Apple Pay / Google Pay vêm pelo "card")
+      payment_method_types: ["card", "mb_way", "multibanco"],
       receipt_email: email,
       description: itens.map((id) => tabela[id].nome).join(" + "),
       metadata: {
