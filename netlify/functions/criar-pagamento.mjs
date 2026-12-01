@@ -4,8 +4,8 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 const PRINCIPAL = "cfam_baralho";
 const BUMPS = ["cfam_bump_empresarial", "cfam_bump_kitclinico", "cfam_bump_genograma", "cfam_bump_combo"];
-const OFERTAS = { up1: "cfam_up1", dw1: "cfam_dw1", dw2: "cfam_dw2" };
-const ETAPAS = { up1: "upsell1", dw1: "downsell1", dw2: "downsell2" };
+const OFERTAS = { up1: "cfam_up1", dw1: "cfam_dw1", dw2: "cfam_dw2", back: "cfam_baralho_back" };
+const ETAPAS = { up1: "upsell1", dw1: "downsell1", dw2: "downsell2", back: "backredirect" };
 
 let cachePrecos = null;
 async function precos() {
@@ -43,7 +43,8 @@ export default async (req) => {
   const telefone = String(dados.telefone || "").trim().slice(0, 30);
   const oferta = Object.hasOwn(OFERTAS, dados.oferta) ? dados.oferta : null;
   const principal = oferta ? OFERTAS[oferta] : PRINCIPAL;
-  const bumps = !oferta && Array.isArray(dados.bumps) ? [...new Set(dados.bumps)].filter((b) => BUMPS.includes(b)) : [];
+  const comBumps = !oferta || oferta === "back";
+  const bumps = comBumps && Array.isArray(dados.bumps) ? [...new Set(dados.bumps)].filter((b) => BUMPS.includes(b)) : [];
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(400, { erro: "Indica um e-mail válido." });
   if (nome.length < 2) return json(400, { erro: "Indica o teu nome." });

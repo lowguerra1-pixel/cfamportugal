@@ -151,7 +151,7 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
     </div>
     <div class="dir">
       <img src="/images/produto/kit-completo.webp" alt="Kit completo do Baralho da Constelação Familiar">
-      <div class="selo"><small>POR APENAS</small><b>19 €</b></div>
+      <div class="selo"><small>POR APENAS</small><b id="seloPreco">19 €</b></div>
     </div>
   </section>
 
@@ -219,11 +219,15 @@ const OFERTAS = {
   up1: {id:'cfam_up1', nome:'Constelação com Baralho: o Método Completo', valor:4700},
   dw1: {id:'cfam_dw1', nome:'Constelação com Baralho: Mesa Aberta 3 meses', valor:2700},
   dw2: {id:'cfam_dw2', nome:'Constelação com Baralho: Só o Curso', valor:1900},
+  back: {id:'cfam_baralho_back', nome:'Baralho da Constelação Familiar', valor:900},
 };
 const OFERTA = new URLSearchParams(location.search).get('oferta');
 const EM_OFERTA = Object.prototype.hasOwnProperty.call(OFERTAS, OFERTA);
+const E_BACK = OFERTA === 'back';               // back-redirect: igual ao front, só que a 9 €
+const MODO_UPSELL = EM_OFERTA && !E_BACK;        // só up1/dw1/dw2
+if (E_BACK) document.getElementById('seloPreco').textContent = '9 €';
 const PRINCIPAL = EM_OFERTA ? {...OFERTAS[OFERTA]} : {id:'cfam_baralho', nome:'Baralho da Constelação Familiar', valor:1900};
-if (EM_OFERTA) {
+if (MODO_UPSELL) {
   document.getElementById('banner').style.display = 'none';
   document.getElementById('garantir').style.display = 'none';
   document.getElementById('bumps').style.display = 'none';
@@ -232,7 +236,7 @@ if (EM_OFERTA) {
   document.title = PRINCIPAL.nome + ' — Finalizar compra';
 }
 // pré-preenche o formulário com os dados da compra anterior — só no upsell/downsell (o front fica sempre vazio)
-if (EM_OFERTA) try {
+if (MODO_UPSELL) try {
   const c = JSON.parse(localStorage.getItem('cfam_comprador') || 'null');
   if (c) {
     if (c.email) document.getElementById('email').value = c.email;
@@ -255,7 +259,7 @@ $('precoProd').textContent = eur(PRINCIPAL.valor);
 if (window.fbq) fbq('track', 'InitiateCheckout', {value: PRINCIPAL.valor/100, currency: 'EUR', content_name: PRINCIPAL.nome});
 
 const box = $('bumps');
-if (!EM_OFERTA) BUMPS.forEach(b => {
+if (!MODO_UPSELL) BUMPS.forEach(b => {
   const el = document.createElement('div');
   el.className = 'bump';
   el.innerHTML = `<div class="corpo"><h3>${b.nome}</h3><div class="linha"><img src="${b.img}" alt=""><p>${b.desc}</p></div><div class="preco">+ ${eur(b.valor)}</div></div><label class="pe" style="margin:0;color:inherit;font-size:14px"><input type="checkbox"> Quero levar também!</label>`;
@@ -330,14 +334,14 @@ $('form').addEventListener('submit', async e => {
     if (errSubmit) throw errSubmit;
     if (window.fbq) fbq('track', 'AddPaymentInfo', {value: total()/100, currency: 'EUR'});
     const r = await fetch('/api/pagamento', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({email, nome, telefone: tel ? '+351' + tel : '', bumps: EM_OFERTA ? [] : [...sel], oferta: EM_OFERTA ? OFERTA : undefined, utm: location.search.slice(1)})});
+      body: JSON.stringify({email, nome, telefone: tel ? '+351' + tel : '', bumps: MODO_UPSELL ? [] : [...sel], oferta: EM_OFERTA ? OFERTA : undefined, utm: location.search.slice(1)})});
     const d = await r.json();
     if (!r.ok) throw new Error(d.erro);
     // guarda os dados para o próximo checkout (upsell/downsell)
     try { localStorage.setItem('cfam_comprador', JSON.stringify({email, nome, tel})); } catch (e) {}
     const {error} = await stripe.confirmPayment({
       elements, clientSecret: d.clientSecret,
-      confirmParams: {return_url: location.origin + (EM_OFERTA ? '/obrigado/' : DEPOIS_DO_FRONT) + queryRetorno(),
+      confirmParams: {return_url: location.origin + (MODO_UPSELL ? '/obrigado/' : DEPOIS_DO_FRONT) + queryRetorno(),
         payment_method_data: {billing_details: {name: nome, email, phone: tel ? '+351' + tel : undefined}}}
     });
     if (error) throw error;
