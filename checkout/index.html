@@ -269,11 +269,12 @@ let stripe = null;
     elements.create('payment', {
       // lista vertical com radio (estilo Hotmart): sem abas e sem o menu 'Mais' escondido
       layout: {type: 'accordion', defaultCollapsed: false, radios: true, spacedAccordionItems: false, visibleAccordionItemsCount: 0},
-      paymentMethodOrder: ['card', 'apple_pay', 'google_pay', 'mb_way', 'multibanco'],
+      // MB WAY primeiro e já aberto (o campo dele é só o telemóvel, não esconde as outras opções)
+      paymentMethodOrder: ['mb_way', 'apple_pay', 'google_pay', 'card', 'multibanco'],
       wallets: {applePay: 'auto', googlePay: 'auto'}
     }).mount('#pagamento');
   } catch (e) {
-    $('pagamento').innerHTML = '<div class="demo"><div class="mt"><div>💳 Cartão</div><div>📱 MB WAY</div><div>🏧 Multibanco</div></div>Pré-visualização: aqui aparece o formulário de pagamento seguro do Stripe.</div>';
+    $('pagamento').innerHTML = '<div class="demo"><div class="mt"><div>📱 MB WAY</div><div>💳 Cartão</div><div>🏧 Multibanco</div></div>Pré-visualização: aqui aparece o formulário de pagamento seguro do Stripe.</div>';
   }
 })();
 
