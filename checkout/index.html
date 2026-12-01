@@ -249,6 +249,8 @@ const BUMPS = [
 const sel = new Set();
 const eur = c => (c/100).toFixed(2).replace('.', ',') + ' €';
 const $ = id => document.getElementById(id);
+// query de retorno sem o id do pagamento anterior (no upsell a URL traz o da compra do front)
+function queryRetorno(){ const q = new URLSearchParams(location.search); ['payment_intent','payment_intent_client_secret','redirect_status'].forEach(k => q.delete(k)); const t = q.toString(); return t ? '?' + t : ''; }
 $('precoProd').textContent = eur(PRINCIPAL.valor);
 if (window.fbq) fbq('track', 'InitiateCheckout', {value: PRINCIPAL.valor/100, currency: 'EUR', content_name: PRINCIPAL.nome});
 
@@ -335,7 +337,7 @@ $('form').addEventListener('submit', async e => {
     try { localStorage.setItem('cfam_comprador', JSON.stringify({email, nome, tel})); } catch (e) {}
     const {error} = await stripe.confirmPayment({
       elements, clientSecret: d.clientSecret,
-      confirmParams: {return_url: location.origin + (EM_OFERTA ? '/obrigado/' : DEPOIS_DO_FRONT) + location.search,
+      confirmParams: {return_url: location.origin + (EM_OFERTA ? '/obrigado/' : DEPOIS_DO_FRONT) + queryRetorno(),
         payment_method_data: {billing_details: {name: nome, email, phone: tel ? '+351' + tel : undefined}}}
     });
     if (error) throw error;

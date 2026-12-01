@@ -17,8 +17,8 @@
 <script>
 window.CFG = {
   // DOWNSELL 1 — 27 € (pagamento único)
-  // Botão "SIM": destino ainda por definir (pagamento one-click a ligar depois)
-  CHECKOUT_URL: "#",
+  // Botão "SIM" → checkout do downsell 1 (botões visíveis desde o início, sem delay)
+  CHECKOUT_URL: "/checkout/?oferta=dw1",
 
   // Para onde vai o "não, obrigado" → DOWNSELL 2
   NO_THANKS_URL: "/dw2/"
@@ -99,15 +99,8 @@ h1 em{font-style:normal;color:var(--gold-dark)}
 /* ---- player ---- */
 .player{margin:0 auto}
 
-/* ---- revelação ---- */
-/* ------------------------------------------------------------------
-   O VTURB REVELA ESTE BLOCO.
-   No painel do player: Tipo de botão → "Mostrar conteúdo oculto"
-   → informar a classe ou o ID:  pitch
-   Deixe o display:none simples. Nada de !important: o VTurb precisa
-   conseguir sobrescrever esta regra.
-   ------------------------------------------------------------------ */
-#pitch{display:none;margin-top:26px;animation:up .45s ease both}
+/* ---- botões: visíveis desde o início (sem delay do VTurb) ---- */
+#pitch{display:block;margin-top:26px;animation:up .45s ease both}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 .cta{
@@ -159,12 +152,10 @@ h1 em{font-style:normal;color:var(--gold-dark)}
   </div>
 
   <div id="pitch" class="pitch">
-    <a class="cta" id="cta" href="#">SIM, QUERO ENTRAR POR ESTE CAMINHO</a>
+    <a class="cta" id="cta" href="#">SIM, QUERO ESTA OPORTUNIDADE</a>
   </div>
 
-  <!-- fora do #pitch de propósito: no downsell a recusa fica visível
-       desde o primeiro segundo -->
-  <a class="no-thanks" id="noThanks" href="#">Não, obrigado</a>
+  <a class="no-thanks" id="noThanks" href="#">Não, obrigado!</a>
 
   <p class="legal">
     Pagamento único. Acesso imediato na área de membros.<br>
@@ -190,32 +181,6 @@ h1 em{font-style:normal;color:var(--gold-dark)}
   cta.addEventListener('click',function(){dl('cta_clique');});
   nt.addEventListener('click',function(){dl('recusa_clique');});
 
-  /* Avisa o GTM no instante em que o VTurb revela o bloco. */
-  var olho=setInterval(function(){
-    if(getComputedStyle(pitch).display!=='none'){clearInterval(olho);dl('pitch_revelado');}
-  },400);
-
-  function temVideo(raiz){
-    raiz=raiz||document;
-    try{
-      if(raiz.querySelector('video'))return true;
-      var t=raiz.querySelectorAll('*');
-      for(var i=0;i<t.length;i++){
-        if(t[i].shadowRoot&&temVideo(t[i].shadowRoot))return true;
-      }
-    }catch(e){}
-    return false;
-  }
-
-  /* Rede de segurança — a única coisa que a página decide sozinha.
-     Se depois de 25 s não existe nenhum <video> na tela, o player não
-     carregou. Sem player não há vídeo para ver nem botão para clicar,
-     e a pessoa fica presa. Então libera. */
-  setTimeout(function(){
-    if(temVideo())return;
-    pitch.style.display='block';
-    dl('player_nao_carregou');
-  },25000);
 })();
 </script>
 </body>
