@@ -133,6 +133,12 @@ h1 em{font-style:normal;color:var(--gold-dark)}
   font-size:11px;color:#9A8E9E;text-align:center;line-height:1.6;
 }
 </style>
+<!-- Stripe + Meta Pixel: confere o pagamento do front e regista o Purchase aqui -->
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1688358042399531');
+</script>
 </head>
 <body>
 
@@ -190,6 +196,30 @@ h1 em{font-style:normal;color:var(--gold-dark)}
     if(getComputedStyle(pitch).display!=='none'){clearInterval(olho);dl('pitch_revelado');}
   },400);
 
+})();
+</script>
+<script>
+/* Compra do front: confere o pagamento no Stripe.
+   - pago (cartão / MB WAY) → dispara o Purchase do front aqui (mesmo eventID e mesma
+     trava da /obrigado/, para não contar duas vezes) e a pessoa vê o upsell;
+   - pendente (Multibanco) ou falhado → vai direto para a /obrigado/, que explica o estado. */
+(async function(){
+  var q = new URLSearchParams(location.search);
+  var secret = q.get('payment_intent_client_secret');
+  if (!secret || !window.Stripe) return;
+  try {
+    var cfg = await (await fetch('/api/pagamento')).json();
+    var r = await Stripe(cfg.publishableKey).retrievePaymentIntent(secret);
+    var pi = r && r.paymentIntent;
+    if (!pi) return;
+    if (pi.status === 'succeeded') {
+      var chave = 'cfam_purchase_' + pi.id, jaEnviado = false;
+      try { jaEnviado = !!sessionStorage.getItem(chave); sessionStorage.setItem(chave, '1'); } catch (e) {}
+      if (!jaEnviado && window.fbq) fbq('track', 'Purchase', {value: pi.amount / 100, currency: 'EUR', content_name: 'Baralho da Constelação Familiar'}, {eventID: pi.id});
+    } else {
+      location.replace('/obrigado/' + location.search);
+    }
+  } catch (e) { console.warn('verificação do pagamento', e); }
 })();
 </script>
 </body>
