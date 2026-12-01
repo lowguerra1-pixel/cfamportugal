@@ -4,11 +4,13 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 const PRINCIPAL = "cfam_baralho";
 const BUMPS = ["cfam_bump_empresarial", "cfam_bump_kitclinico", "cfam_bump_genograma", "cfam_bump_combo"];
+const OFERTAS = { up1: "cfam_up1", dw1: "cfam_dw1", dw2: "cfam_dw2" };
+const ETAPAS = { up1: "upsell1", dw1: "downsell1", dw2: "downsell2" };
 
 let cachePrecos = null;
 async function precos() {
   if (cachePrecos) return cachePrecos;
-  const ids = [PRINCIPAL, ...BUMPS];
+  const ids = [PRINCIPAL, ...BUMPS, ...Object.values(OFERTAS)];
   const out = {};
   for (const id of ids) {
     const p = await stripe.products.retrieve(id, { expand: ["default_price"] });
@@ -39,14 +41,16 @@ export default async (req) => {
   const email = String(dados.email || "").trim().toLowerCase();
   const nome = String(dados.nome || "").trim().slice(0, 120);
   const telefone = String(dados.telefone || "").trim().slice(0, 30);
-  const bumps = Array.isArray(dados.bumps) ? [...new Set(dados.bumps)].filter((b) => BUMPS.includes(b)) : [];
+  const oferta = Object.hasOwn(OFERTAS, dados.oferta) ? dados.oferta : null;
+  const principal = oferta ? OFERTAS[oferta] : PRINCIPAL;
+  const bumps = !oferta && Array.isArray(dados.bumps) ? [...new Set(dados.bumps)].filter((b) => BUMPS.includes(b)) : [];
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(400, { erro: "Indica um e-mail válido." });
   if (nome.length < 2) return json(400, { erro: "Indica o teu nome." });
 
   try {
     const tabela = await precos();
-    const itens = [PRINCIPAL, ...bumps];
+    const itens = [principal, ...bumps];
     const total = itens.reduce((s, id) => s + tabela[id].valor, 0);
 
     const existentes = await stripe.customers.list({ email, limit: 1 });
@@ -64,7 +68,7 @@ export default async (req) => {
       description: itens.map((id) => tabela[id].nome).join(" + "),
       metadata: {
         funil: "CFAM",
-        etapa: "principal",
+        etapa: oferta ? ETAPAS[oferta] : "principal",
         produtos: itens.join(","),
         email,
         nome,

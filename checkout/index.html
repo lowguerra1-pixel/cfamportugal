@@ -11,7 +11,7 @@
 <script src="https://js.stripe.com/v3/"></script>
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('init','1688358042399531');fbq('track','PageView');fbq('track','InitiateCheckout',{value:19,currency:'EUR',content_name:'Baralho da Constelação Familiar'});
+fbq('init','1688358042399531');fbq('track','PageView');
 </script>
 <style>
 :root{--roxo:#49305F;--roxo-esc:#2E1D3D;--ouro:#A6810C;--creme:#F6ECDD;--fundo:#EEF3F4;--txt:#212529;--sub:#6B7280;--borda:#E3E6EA}
@@ -108,6 +108,7 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
   .selo small{font-size:8px}
   .selo b{font-size:18px}
   .prod{display:none} /* repetia o banner */
+  body.em-oferta .prod{display:flex} /* nas ofertas o banner some, então o nome do produto volta */
   .card{padding:16px 14px;margin-bottom:12px}
   label{margin:12px 0 5px}
   .oferta{margin-top:16px;padding-top:12px}
@@ -137,7 +138,7 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
 </div></div>
 
 <div class="wrap">
-  <section class="banner" aria-label="Baralho da Constelação Familiar">
+  <section class="banner" id="banner" aria-label="Baralho da Constelação Familiar">
     <div class="esq">
       <h1>Baralho da Constelação Familiar</h1>
       <div class="faixa">250 CARTAS TERAPÊUTICAS + MANUAL COMPLETO</div>
@@ -158,7 +159,7 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
     <main>
       <div class="card prod">
         <img src="/images/produto/kit-completo-300.webp" alt="">
-        <b>Baralho da Constelação Familiar</b>
+        <b id="nomeProd">Baralho da Constelação Familiar</b>
       </div>
 
       <form class="card" id="form" novalidate>
@@ -170,7 +171,7 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
         <div class="tel"><span>🇵🇹 +351</span><input type="tel" id="tel" placeholder="912 345 678" autocomplete="tel-national" inputmode="numeric" enterkeyhint="done"></div>
 
         <div class="oferta">
-          <div class="preco">19,00 €</div>
+          <div class="preco" id="precoProd">19,00 €</div>
           <small>Pagamento único · Acesso vitalício</small>
         </div>
 
@@ -191,7 +192,7 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
     </main>
 
     <aside class="lado">
-      <div class="garantir">
+      <div class="garantir" id="garantir">
         <img src="/images/produto/kit-completo-300.webp" alt="">
         <h4>AO GARANTIR HOJE</h4>
         <ul>
@@ -212,7 +213,24 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
 </div>
 
 <script>
-const PRINCIPAL = {id:'cfam_baralho', nome:'Baralho da Constelação Familiar', valor:1900};
+// Para onde vai quem compra o front. Quando /up estiver pronto, troca para '/up/'.
+const DEPOIS_DO_FRONT = '/obrigado/';
+const OFERTAS = {
+  up1: {id:'cfam_up1', nome:'Constelação com Baralho: o Método Completo', valor:4700},
+  dw1: {id:'cfam_dw1', nome:'Constelação com Baralho: Mesa Aberta 3 meses', valor:2700},
+  dw2: {id:'cfam_dw2', nome:'Constelação com Baralho: Só o Curso', valor:1900},
+};
+const OFERTA = new URLSearchParams(location.search).get('oferta');
+const EM_OFERTA = Object.prototype.hasOwnProperty.call(OFERTAS, OFERTA);
+const PRINCIPAL = EM_OFERTA ? {...OFERTAS[OFERTA]} : {id:'cfam_baralho', nome:'Baralho da Constelação Familiar', valor:1900};
+if (EM_OFERTA) {
+  document.getElementById('banner').style.display = 'none';
+  document.getElementById('garantir').style.display = 'none';
+  document.getElementById('bumps').style.display = 'none';
+  document.getElementById('nomeProd').textContent = PRINCIPAL.nome;
+  document.body.classList.add('em-oferta');
+  document.title = PRINCIPAL.nome + ' — Finalizar compra';
+}
 const BUMPS = [
   {id:'cfam_bump_empresarial', nome:'Constelação Empresarial e Profissional – Cobre Mais!', desc:'60 cartas do sistema organizacional + 4 tiragens prontas. Cobra mais a atender empresas!', img:'/images/checkout/bump-empresarial.webp', valor:390},
   {id:'cfam_bump_kitclinico', nome:'Kit Clínico da Consteladora – Atenda e Cobre como Profissional', desc:'Para quem tem dificuldade em cobrar! Potencia os teus resultados e fideliza mais clientes!', img:'/images/checkout/bump-kitclinico.webp', valor:390},
@@ -222,9 +240,11 @@ const BUMPS = [
 const sel = new Set();
 const eur = c => (c/100).toFixed(2).replace('.', ',') + ' €';
 const $ = id => document.getElementById(id);
+$('precoProd').textContent = eur(PRINCIPAL.valor);
+if (window.fbq) fbq('track', 'InitiateCheckout', {value: PRINCIPAL.valor/100, currency: 'EUR', content_name: PRINCIPAL.nome});
 
 const box = $('bumps');
-BUMPS.forEach(b => {
+if (!EM_OFERTA) BUMPS.forEach(b => {
   const el = document.createElement('div');
   el.className = 'bump';
   el.innerHTML = `<div class="corpo"><h3>${b.nome}</h3><div class="linha"><img src="${b.img}" alt=""><p>${b.desc}</p></div><div class="preco">+ ${eur(b.valor)}</div></div><label class="pe" style="margin:0;color:inherit;font-size:14px"><input type="checkbox"> Quero levar também!</label>`;
@@ -254,7 +274,7 @@ let stripe = null;
     if (!r.ok) throw 0;
     const cfg = await r.json();
     if (cfg.produtos) {
-      if (cfg.produtos[PRINCIPAL.id]) PRINCIPAL.valor = cfg.produtos[PRINCIPAL.id].valor;
+      if (cfg.produtos[PRINCIPAL.id]) { PRINCIPAL.valor = cfg.produtos[PRINCIPAL.id].valor; $('precoProd').textContent = eur(PRINCIPAL.valor); }
       BUMPS.forEach(b => { if (cfg.produtos[b.id]) b.valor = cfg.produtos[b.id].valor; });
       render();
     }
@@ -299,12 +319,12 @@ $('form').addEventListener('submit', async e => {
     if (errSubmit) throw errSubmit;
     if (window.fbq) fbq('track', 'AddPaymentInfo', {value: total()/100, currency: 'EUR'});
     const r = await fetch('/api/pagamento', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({email, nome, telefone: tel ? '+351' + tel : '', bumps: [...sel], utm: location.search.slice(1)})});
+      body: JSON.stringify({email, nome, telefone: tel ? '+351' + tel : '', bumps: EM_OFERTA ? [] : [...sel], oferta: EM_OFERTA ? OFERTA : undefined, utm: location.search.slice(1)})});
     const d = await r.json();
     if (!r.ok) throw new Error(d.erro);
     const {error} = await stripe.confirmPayment({
       elements, clientSecret: d.clientSecret,
-      confirmParams: {return_url: location.origin + '/obrigado/' + location.search,
+      confirmParams: {return_url: location.origin + (EM_OFERTA ? '/obrigado/' : DEPOIS_DO_FRONT) + location.search,
         payment_method_data: {billing_details: {name: nome, email, phone: tel ? '+351' + tel : undefined}}}
     });
     if (error) throw error;
