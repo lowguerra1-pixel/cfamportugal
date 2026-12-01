@@ -231,6 +231,15 @@ if (EM_OFERTA) {
   document.body.classList.add('em-oferta');
   document.title = PRINCIPAL.nome + ' — Finalizar compra';
 }
+// pré-preenche o formulário com os dados da compra anterior (upsell/downsell)
+try {
+  const c = JSON.parse(localStorage.getItem('cfam_comprador') || 'null');
+  if (c) {
+    if (c.email) document.getElementById('email').value = c.email;
+    if (c.nome) document.getElementById('nome').value = c.nome;
+    if (c.tel) document.getElementById('tel').value = c.tel;
+  }
+} catch (e) {}
 const BUMPS = [
   {id:'cfam_bump_empresarial', nome:'Constelação Empresarial e Profissional – Cobre Mais!', desc:'60 cartas do sistema organizacional + 4 tiragens prontas. Cobra mais a atender empresas!', img:'/images/checkout/bump-empresarial.webp', valor:390},
   {id:'cfam_bump_kitclinico', nome:'Kit Clínico da Consteladora – Atenda e Cobre como Profissional', desc:'Para quem tem dificuldade em cobrar! Potencia os teus resultados e fideliza mais clientes!', img:'/images/checkout/bump-kitclinico.webp', valor:390},
@@ -322,6 +331,8 @@ $('form').addEventListener('submit', async e => {
       body: JSON.stringify({email, nome, telefone: tel ? '+351' + tel : '', bumps: EM_OFERTA ? [] : [...sel], oferta: EM_OFERTA ? OFERTA : undefined, utm: location.search.slice(1)})});
     const d = await r.json();
     if (!r.ok) throw new Error(d.erro);
+    // guarda os dados para o próximo checkout (upsell/downsell)
+    try { localStorage.setItem('cfam_comprador', JSON.stringify({email, nome, tel})); } catch (e) {}
     const {error} = await stripe.confirmPayment({
       elements, clientSecret: d.clientSecret,
       confirmParams: {return_url: location.origin + (EM_OFERTA ? '/obrigado/' : DEPOIS_DO_FRONT) + location.search,
