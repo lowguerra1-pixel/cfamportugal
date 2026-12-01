@@ -231,8 +231,8 @@ if (EM_OFERTA) {
   document.body.classList.add('em-oferta');
   document.title = PRINCIPAL.nome + ' — Finalizar compra';
 }
-// pré-preenche o formulário com os dados da compra anterior (upsell/downsell)
-try {
+// pré-preenche o formulário com os dados da compra anterior — só no upsell/downsell (o front fica sempre vazio)
+if (EM_OFERTA) try {
   const c = JSON.parse(localStorage.getItem('cfam_comprador') || 'null');
   if (c) {
     if (c.email) document.getElementById('email').value = c.email;
