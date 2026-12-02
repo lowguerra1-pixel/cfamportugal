@@ -54,21 +54,26 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
 .passos li span{width:36px;height:36px;border-radius:10px;background:var(--creme);display:grid;place-items:center;font-size:18px}
 .resumo{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--borda);font-weight:700}
 .resumo span:last-child{font-size:20px}
+
+/* banner em imagem (Dra. Rô + kit); o preço é HTML por cima, porque o back-redirect usa 9 € */
+.bn{position:relative;border-radius:12px;overflow:hidden;margin-bottom:12px;background:#F2E5CF;line-height:0}
+.bn img{width:100%;height:auto;display:block}
+.bn .preco-selo{position:absolute;left:38.5%;bottom:6%;line-height:1;background:#2E1D3D;color:#fff;border:2px solid #C9A646;border-radius:8px;padding:5px 11px;text-align:center}
+.bn .preco-selo small{display:block;font-size:8.5px;font-weight:700;letter-spacing:.06em;margin-bottom:2px}
+.bn .preco-selo b{font-family:'Cinzel',serif;font-size:20px}
+
+.preco-linha{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13.5px;color:#6B7280}
+.preco-linha b{font-size:22px;color:#2E1D3D;white-space:nowrap}
+.digital{margin-top:10px!important}
 </style>
 </head>
 <body>
 <div class="faixa-topo">🔒 Pagamento seguro · 🛡️ <b>Garantia de 14 dias</b></div>
 
 <div class="wrap">
+  <div class="bn" id="banner" aria-label="Baralho da Constelação Familiar, criado pela Dra. Rô"><picture><img src="/images/checkout/banner-mob.webp" width="780" height="460" alt="Baralho da Constelação Familiar, criado pela Dra. Rô" fetchpriority="high"></picture><div class="preco-selo"><small>POR APENAS</small><b data-preco-curto>19 €</b></div></div>
   <div class="card">
-    <div class="produto">
-      <img src="/images/produto/kit-completo-300.webp" alt="Kit do Baralho da Constelação Familiar">
-      <div>
-        <h1>Baralho da Constelação Familiar</h1>
-        <p class="inc">250 cartas terapêuticas + manual com roteiros + guias de tiragem</p>
-        <div class="preco"><b data-preco>19,00 €</b><small>pagamento único</small></div>
-      </div>
-    </div>
+    <div class="preco-linha"><span>250 cartas + manual com roteiros + guias de tiragem</span><b data-preco>19,00 €</b></div>
     <div class="digital"><span>📩</span>Produto digital: recebes o acesso no teu e-mail logo a seguir à compra. Usas no telemóvel ou no computador, e podes imprimir.</div>
   </div>
 
