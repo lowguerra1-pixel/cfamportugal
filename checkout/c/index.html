@@ -94,6 +94,25 @@ body.p2 #passo2{display:block}
 .bn .preco-selo b{font-family:'Cinzel',serif;font-size:20px}
 
 .hero-preco{text-align:center;padding:12px}
+
+/* galeria "assim fica o teu Baralho" (imagens ilustrativas do produto) */
+.galeria{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.galeria figure{margin:0}
+.galeria img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;background:var(--creme)}
+.galeria figcaption{font-size:11.5px;color:var(--sub);margin-top:4px;line-height:1.3}
+.nota-ilus{font-size:11px;color:#9CA3AF;margin-top:8px}
+/* depoimentos em lista, estilo Amazon */
+.resumo-av{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:13.5px;color:var(--sub)}
+.resumo-av .est{color:#F5A400;font-size:18px;letter-spacing:1px}
+.av{border-top:1px solid var(--borda);padding:14px 0 4px}
+.av:first-of-type{border-top:0;padding-top:4px}
+.av .cab{display:flex;align-items:center;gap:10px}
+.av .ini{width:36px;height:36px;border-radius:50%;background:#EDE5F3;color:var(--roxo);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.av .quem b{display:block;font-size:14px}
+.av .quem small{color:var(--sub);font-size:12px}
+.av .est{color:#F5A400;font-size:14px;letter-spacing:1px;margin:8px 0 2px}
+.av .tit{font-weight:700;font-size:14px;margin:0 0 4px;color:var(--txt)}
+.av p{margin:0;font-size:14px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -151,8 +170,23 @@ body.p2 #passo2{display:block}
         </div>
       </div>
 
-      <!-- Depoimentos: só aparecem quando a lista DEPOIMENTOS (fundo da página) tiver depoimentos reais. -->
-      <div class="card dep" id="dep"><h2>Quem já usa</h2><div id="depLista"></div></div>
+      <div class="card">
+        <h2>Assim fica o teu Baralho</h2>
+        <div class="galeria">
+          <figure><img src="/images/checkout/ilus-cartas-plastificadas.webp" alt="Cartas impressas e plastificadas" loading="lazy"><figcaption>Cartas impressas e plastificadas</figcaption></figure>
+          <figure><img src="/images/checkout/ilus-folhas-a4.webp" alt="Cartas impressas em folhas A4, prontas a recortar" loading="lazy"><figcaption>Imprimes em casa, em A4, e recortas</figcaption></figure>
+          <figure><img src="/images/checkout/ilus-manual-portatil.webp" alt="Manual do Campo aberto no portátil" loading="lazy"><figcaption>O Manual do Campo no computador</figcaption></figure>
+          <figure><img src="/images/checkout/ilus-tiragem.webp" alt="Tiragem numa mesa de atendimento" loading="lazy"><figcaption>Uma tiragem em sessão</figcaption></figure>
+        </div>
+        <div class="nota-ilus">Imagens ilustrativas do produto.</div>
+      </div>
+
+      <!-- Depoimentos: texto das clientes (lista DEPOIMENTOS no fim da página). Sem fotos de clientes. -->
+      <div class="card dep" id="dep">
+        <h2>O que dizem as clientes</h2>
+        <div class="resumo-av"><span class="est">★★★★★</span><span id="depN"></span></div>
+        <div id="depLista"></div>
+      </div>
     </div>
 
     <!-- ======= PASSO 2 ======= -->
@@ -177,15 +211,23 @@ body.p2 #passo2{display:block}
 
 <script src="/checkout/nucleo.js"></script>
 <script>
-// Depoimentos reais (texto + nome abreviado + cidade). Vazio = a secção não aparece.
-// Ex.: {texto: '...', autor: 'Maria S., Braga'}
-const DEPOIMENTOS = [];
+// Depoimentos de clientes (texto enviado pelo dono do produto). Vazio = a secção não aparece.
+const DEPOIMENTOS = [
+  {nome: 'Sandra A.', perfil: 'Terapeuta holística', titulo: 'Ficaram lindíssimas', texto: 'Adorei o baralho! Mandei imprimir e plastificar as cartas e ficaram lindíssimas. Já trabalho com outros baralhos, mas este está muito bem organizado. Ter as cartas divididas por temas dá imenso jeito nas consultas. Estou muito contente com a compra. ❤️'},
+  {nome: 'Paula F.', perfil: 'Interessada em autoconhecimento', titulo: 'Valeu mesmo a pena', texto: 'Confesso que estava um bocadinho de pé atrás por ser em formato digital, mas valeu mesmo a pena. Imprimi tudo cá em casa e passei a tarde de domingo a recortar as cartas. Não estava à espera de receber tanto material por 19 euros.'},
+  {nome: 'Ana R.', perfil: 'Iniciante em constelação familiar', titulo: 'Está tudo bem explicado', texto: 'Recebi tudo logo no e-mail 😊 Ainda estou a explorar o baralho, mas gostei muito da forma como o manual explica as tiragens. Não tenho formação em constelações e estava com receio de não perceber nada. Afinal está tudo bastante bem explicado.'},
+  {nome: 'Cristina M.', perfil: 'Consteladora familiar', titulo: 'Que trabalho tão bonito', texto: 'Que trabalho tão bonito! Já tinha alguns materiais de constelação, mas faltava-me algo deste género para as sessões individuais. Gostei particularmente das cartas dos excluídos e das falas sistémicas. Nota-se que houve cuidado na organização do material. Muitos parabéns.'},
+  {nome: 'Ricardo M.', perfil: 'Terapeuta integrativo', titulo: 'Preço bastante justo', texto: 'Muito bom material. Comprei sobretudo pelo baralho, mas o protocolo para terapeutas acabou por me surpreender. Gostei também de poder consultar tudo no telemóvel. Pela quantidade de conteúdo que traz, acho o preço bastante justo. Recomendo.'},
+];
 
 const ck = CFAM.iniciar({ck: 'C', bumps: ['cfam_bump_combo'], pagamentoNaEntrada: false});
 const $ = id => document.getElementById(id);
 
 if (DEPOIMENTOS.length) {
-  $('depLista').innerHTML = DEPOIMENTOS.map(d => `<blockquote>${d.texto}<cite>${d.autor}</cite></blockquote>`).join('');
+  const esc = t => t.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
+  const ini = n => n.split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase();
+  $('depN').textContent = DEPOIMENTOS.length + ' opiniões';
+  $('depLista').innerHTML = DEPOIMENTOS.map(d => `<div class="av"><div class="cab"><div class="ini">${ini(d.nome)}</div><div class="quem"><b>${esc(d.nome)}</b><small>${esc(d.perfil)}</small></div></div><div class="est">★★★★★</div><div class="tit">${esc(d.titulo)}</div><p>${esc(d.texto)}</p></div>`).join('');
   $('dep').classList.add('tem');
 }
 
