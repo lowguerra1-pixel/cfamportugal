@@ -11,6 +11,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zmzel64wgy");
+    clarity("set", "checkout", 'C');
+</script>
 <script src="https://js.stripe.com/v3/"></script>
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
@@ -95,12 +103,6 @@ body.p2 #passo2{display:block}
 
 .hero-preco{text-align:center;padding:12px}
 
-/* galeria "assim fica o teu Baralho" (imagens ilustrativas do produto) */
-.galeria{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.galeria figure{margin:0}
-.galeria img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;background:var(--creme)}
-.galeria figcaption{font-size:11.5px;color:var(--sub);margin-top:4px;line-height:1.3}
-.nota-ilus{font-size:11px;color:#9CA3AF;margin-top:8px}
 /* depoimentos em lista, estilo Amazon */
 .resumo-av{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:13.5px;color:var(--sub)}
 .resumo-av .est{color:#F5A400;font-size:18px;letter-spacing:1px}
@@ -120,6 +122,12 @@ body.p2 #passo2{display:block}
 .av-img figcaption{font-size:11.5px;color:#6B7280;line-height:1.35;margin-top:5px}
 .av .drama{font-size:12px;color:#9CA3AF;font-weight:400}
 .av .ini img{width:48px;height:48px;border-radius:50%;object-fit:cover;display:block}
+/* botão fixo do passo 1: aparece quando o formulário sai do ecrã e leva ao pagamento */
+.fixo{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(246,241,234,.96);box-shadow:0 -6px 18px rgba(46,29,61,.12);transform:translateY(110%);transition:transform .25s ease}
+.fixo.on{transform:none}
+.fixo button{display:block;width:100%;max-width:512px;margin:0 auto;min-height:52px;border:0;border-radius:12px;background:var(--roxo);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(73,48,95,.25)}
+.fixo button small{font-weight:500;opacity:.85}
+body.p2 .fixo{display:none}
 </style>
 </head>
 <body>
@@ -134,7 +142,7 @@ body.p2 #passo2{display:block}
       <div class="bn" id="banner" aria-label="Baralho da Constelação Familiar, criado pela Dra. Rô"><picture><img src="/images/checkout/banner-mob.webp" width="1170" height="792" alt="Baralho da Constelação Familiar, criado pela Dra. Rô" fetchpriority="high"></picture><div class="preco-selo"><small>POR APENAS</small><b data-preco-curto>19 €</b></div></div>
       <div class="card hero-preco"><div class="ancora">Materiais que valeriam <s>144 €</s> · hoje <b data-preco>19,00 €</b></div></div>
 
-      <div class="card">
+      <div class="card" id="cardDados">
         <h2>Para onde enviamos o teu acesso?</h2>
         <label for="email">E-mail</label>
         <input type="email" id="email" placeholder="O teu melhor e-mail" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
@@ -177,17 +185,6 @@ body.p2 #passo2{display:block}
         </div>
       </div>
 
-      <div class="card">
-        <h2>Assim fica o teu Baralho</h2>
-        <div class="galeria">
-          <figure><img src="/images/checkout/ilus-cartas-plastificadas.webp" alt="Cartas impressas e plastificadas" loading="lazy"><figcaption>Cartas impressas e plastificadas</figcaption></figure>
-          <figure><img src="/images/checkout/ilus-folhas-a4.webp" alt="Cartas impressas em folhas A4, prontas a recortar" loading="lazy"><figcaption>Imprimes em casa, em A4, e recortas</figcaption></figure>
-          <figure><img src="/images/checkout/ilus-manual-portatil.webp" alt="Manual do Campo aberto no portátil" loading="lazy"><figcaption>O Manual do Campo no computador</figcaption></figure>
-          <figure><img src="/images/checkout/ilus-tiragem.webp" alt="Tiragem numa mesa de atendimento" loading="lazy"><figcaption>Uma tiragem em sessão</figcaption></figure>
-        </div>
-        <div class="nota-ilus">Imagens ilustrativas do produto.</div>
-      </div>
-
       <!-- Depoimentos: texto das clientes (lista DEPOIMENTOS no fim da página). Sem fotos de clientes. -->
       <div class="card dep" id="dep">
         <h2>O que dizem as clientes</h2>
@@ -216,6 +213,8 @@ body.p2 #passo2{display:block}
     </div>
   </form>
 </div>
+
+<div class="fixo" id="fixo" aria-hidden="true"><button type="button" id="fixoBtn">Garantir o meu Baralho · <span data-preco>19,00 €</span> <small>→</small></button></div>
 
 <script src="/checkout/nucleo.js"></script>
 <script>
@@ -262,6 +261,23 @@ $('voltar').addEventListener('click', () => {
   $('pt2').classList.remove('on'); $('pt1').classList.add('on');
   $('email').focus();
 });
+
+// Botão fixo: visível no passo 1 sempre que o cartão dos dados não está no ecrã.
+// Com e-mail e nome válidos vai direto ao pagamento; senão sobe ao formulário.
+(function(){
+  const fixo = $('fixo'), card = $('cardDados');
+  if (!('IntersectionObserver' in window)) return;
+  new IntersectionObserver(([e]) => {
+    const mostrar = !e.isIntersecting && !document.body.classList.contains('p2');
+    fixo.classList.toggle('on', mostrar); fixo.setAttribute('aria-hidden', mostrar ? 'false' : 'true');
+  }, {threshold: 0}).observe(card);
+  $('fixoBtn').addEventListener('click', () => {
+    const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('email').value.trim()), okNome = $('nome').value.trim().length >= 2;
+    if (okEmail && okNome) { irParaPagamento(); return; }
+    card.scrollIntoView({behavior: 'smooth', block: 'start'});
+    setTimeout(() => $(okEmail ? 'nome' : 'email').focus({preventScroll: true}), 450);
+  });
+})();
 </script>
 </body>
 </html>
