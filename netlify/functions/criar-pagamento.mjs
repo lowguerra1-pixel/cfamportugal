@@ -20,10 +20,42 @@ async function precos() {
   return out;
 }
 
-const json = (status, body) => new Response(JSON.stringify(body), {
-  status,
-  headers: { "Content-Type": "application/json" },
-});
+const json = (status, body, cookies = []) => {
+  const headers = new Headers({ "Content-Type": "application/json" });
+  for (const c of cookies) headers.append("Set-Cookie", c);
+  return new Response(JSON.stringify(body), { status, headers });
+};
+
+// Dados do navegador para a API de Conversões da Meta (o app envia o Purchase com eles).
+const FBP = /^fb\.\d\.\d+\.\d+$/;
+const FBC = /^fb\.\d\.\d+\.[\w-]{10,400}$/;
+const VID = /^[a-z0-9-]{8,64}$/i;
+function navegador(req, dados) {
+  const h = (k) => req.headers.get(k) || "";
+  const ip = (h("x-nf-client-connection-ip") || h("x-forwarded-for").split(",")[0]).trim();
+  const fbp = String(dados.fbp || "");
+  const fbc = String(dados.fbc || "");
+  const vid = String(dados.vid || "");
+  let url = "";
+  try { const u = new URL(String(dados.url || "")); url = u.origin + u.pathname; } catch {}
+  return {
+    fbp: FBP.test(fbp) ? fbp : "",
+    fbc: FBC.test(fbc) ? fbc : "",
+    vid: VID.test(vid) ? vid : "",
+    ip: /^[0-9a-f.:]{3,45}$/i.test(ip) ? ip : "",
+    ua: h("user-agent").slice(0, 490),
+    url: url.slice(0, 200),
+  };
+}
+// Regrava os cookies pelo servidor: no Safari/iPhone, cookies criados por script duram só 7 dias.
+function cookiesPrimeiraParte(nav) {
+  const c = (k, v, dias) => `${k}=${v}; Max-Age=${dias * 86400}; Path=/; Secure; SameSite=Lax`;
+  const out = [];
+  if (nav.fbp) out.push(c("_fbp", nav.fbp, 90));
+  if (nav.fbc) out.push(c("_fbc", nav.fbc, 90));
+  if (nav.vid) out.push(c("_cfam_vid", nav.vid, 365));
+  return out;
+}
 
 export default async (req) => {
   if (req.method === "GET") {
@@ -54,6 +86,8 @@ export default async (req) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(400, { erro: "Indica um e-mail válido." });
   if (!lead && nome.length < 2) return json(400, { erro: "Indica o teu nome." });
 
+  const nav = navegador(req, dados);
+
   try {
     const tabela = await precos();
     const itens = [principal, ...bumps];
@@ -78,6 +112,7 @@ export default async (req) => {
         telefone,
         utm: String(dados.utm || "").slice(0, 450),
         lead: lead ? "1" : "",
+        ...nav,
       },
     };
 
@@ -102,8 +137,9 @@ export default async (req) => {
       });
     }
 
-    if (lead) return json(200, { pi: pi.id });
-    return json(200, { clientSecret: pi.client_secret, total, pi: pi.id });
+    const cookies = cookiesPrimeiraParte(nav);
+    if (lead) return json(200, { pi: pi.id }, cookies);
+    return json(200, { clientSecret: pi.client_secret, total, pi: pi.id }, cookies);
   } catch (e) {
     console.error(e);
     return json(500, { erro: "Não foi possível iniciar o pagamento. Tenta novamente." });
