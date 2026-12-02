@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Baralho da Constelação Familiar — Finalizar compra</title>
 <meta name="robots" content="noindex">
+<script>
+// Teste A/B/C do checkout (só o front, sem ?oferta=): cada visitante fica sempre na mesma variante
+// (cookie _cfam_ck, 60 dias). ?ck=A|B|C força uma variante (para ver/testar). A = este ficheiro.
+(function(){
+  var q = new URLSearchParams(location.search);
+  if (q.get('oferta')) { window.CFAM_CK = ''; return; }
+  var m = document.cookie.match(/(?:^|; )_cfam_ck=([ABC])/), forc = (q.get('ck') || '').toUpperCase();
+  var ck = /^[ABC]$/.test(forc) ? forc : (m ? m[1] : 'ABC'.charAt(Math.floor(Math.random() * 3)));
+  document.cookie = '_cfam_ck=' + ck + '; Max-Age=' + 60*86400 + '; Path=/; SameSite=Lax; Secure';
+  window.CFAM_CK = ck;
+  if (ck !== 'A') { q.delete('ck'); var t = q.toString(); location.replace('/checkout/' + ck.toLowerCase() + '/' + (t ? '?' + t : '') + location.hash); }
+})();
+</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -129,6 +143,14 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
   .garantir h4{margin-top:2px}
   .garantir ul{font-size:13px}
 }
+
+/* banner em imagem (Dra. Rô + kit); o preço é HTML por cima, porque o back-redirect usa 9 € */
+.bn{position:relative;border-radius:12px;overflow:hidden;margin-bottom:12px;background:#F2E5CF;line-height:0}
+.bn img{width:100%;height:auto;display:block}
+.bn .preco-selo{position:absolute;left:42.5%;bottom:7%;line-height:1;background:#2E1D3D;color:#fff;border:2px solid #C9A646;border-radius:8px;padding:5px 11px;text-align:center}
+.bn .preco-selo small{display:block;font-size:8.5px;font-weight:700;letter-spacing:.06em;margin-bottom:2px}
+.bn .preco-selo b{font-family:'Cinzel',serif;font-size:20px}
+@media (min-width:761px){.bn.largo .preco-selo{left:35.3%;bottom:4%;padding:5px 14px;display:flex;align-items:center;gap:8px}.bn.largo .preco-selo b{font-size:23px}.bn.largo .preco-selo small{font-size:10px;margin:0}}
 </style>
 </head>
 <body>
@@ -138,22 +160,7 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
 </div></div>
 
 <div class="wrap">
-  <section class="banner" id="banner" aria-label="Baralho da Constelação Familiar">
-    <div class="esq">
-      <h1>Baralho da Constelação Familiar</h1>
-      <div class="faixa">250 CARTAS TERAPÊUTICAS + MANUAL COMPLETO</div>
-      <div class="icones">
-        <div><span>⏱</span>Acesso imediato</div>
-        <div><span>⬇</span>Material digital</div>
-        <div><span>∞</span>Acesso vitalício</div>
-        <div><span>✎</span>Pronto a aplicar</div>
-      </div>
-    </div>
-    <div class="dir">
-      <img src="/images/produto/kit-completo.webp" alt="Kit completo do Baralho da Constelação Familiar">
-      <div class="selo"><small>POR APENAS</small><b id="seloPreco">19 €</b></div>
-    </div>
-  </section>
+  <div class="bn largo" id="banner" aria-label="Baralho da Constelação Familiar, criado pela Dra. Rô"><picture><source media="(min-width:761px)" srcset="/images/checkout/banner-desk.webp" width="1680" height="520"><img src="/images/checkout/banner-mob.webp" width="1170" height="792" alt="Baralho da Constelação Familiar, criado pela Dra. Rô" fetchpriority="high"></picture><div class="preco-selo"><small>POR APENAS</small><b id="seloPreco">19 €</b></div></div>
 
   <div class="grid">
     <main>
@@ -201,7 +208,7 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
           <li>Material pronto para impressão</li>
           <li>Uso pessoal ou em sessão</li>
           <li>Funciona presencial ou online</li>
-          <li>Garantia incondicional de 7 dias</li>
+          <li>Garantia incondicional de 14 dias</li>
         </ul>
       </div>
       <div class="card dep"><div class="estrelas">★★★★★</div><p>Eu tinha medo de conduzir mal a sessão. Com os roteiros e as cartas, sinto muito mais segurança em cada atendimento.</p><div class="autor"><div class="av">FL</div>Fernanda L., Consteladora Familiar</div></div>
@@ -245,8 +252,8 @@ if (MODO_UPSELL) try {
   }
 } catch (e) {}
 const BUMPS = [
-  {id:'cfam_bump_empresarial', nome:'Constelação Empresarial e Profissional – Cobre Mais!', desc:'60 cartas do sistema organizacional + 4 tiragens prontas. Cobra mais a atender empresas!', img:'/images/checkout/bump-empresarial.webp', valor:390},
-  {id:'cfam_bump_kitclinico', nome:'Kit Clínico da Consteladora – Atenda e Cobre como Profissional', desc:'Para quem tem dificuldade em cobrar! Potencia os teus resultados e fideliza mais clientes!', img:'/images/checkout/bump-kitclinico.webp', valor:390},
+  {id:'cfam_bump_empresarial', nome:'Constelação Empresarial e Profissional – Cobra Mais!', desc:'60 cartas do sistema organizacional + 4 tiragens prontas. Cobra mais a atender empresas!', img:'/images/checkout/bump-empresarial.webp', valor:390},
+  {id:'cfam_bump_kitclinico', nome:'Kit Clínico da Consteladora – Atende e Cobra como Profissional', desc:'Para quem tem dificuldade em cobrar! Potencia os teus resultados e fideliza mais clientes!', img:'/images/checkout/bump-kitclinico.webp', valor:390},
   {id:'cfam_bump_genograma', nome:'Genograma Vivo + Diário do Campo 90 Dias', desc:'Mapa preenchível de 4 gerações com todos os símbolos sistémicos, mais 90 dias de registo. RECOMENDADO!', img:'/images/checkout/bump-genograma.webp', valor:390},
   {id:'cfam_bump_combo', nome:'Combo Baralho Constelação Familiar – TODOS OS PRODUTOS COM DESCONTO', desc:'Todos os produtos sobre o Baralho da Constelação Familiar num único COMBO!', img:'/images/checkout/bump-combo.webp', valor:936},
 ];
@@ -256,7 +263,7 @@ const $ = id => document.getElementById(id);
 // query de retorno sem o id do pagamento anterior (no upsell a URL traz o da compra do front)
 function queryRetorno(){ const q = new URLSearchParams(location.search); ['payment_intent','payment_intent_client_secret','redirect_status'].forEach(k => q.delete(k)); const t = q.toString(); return t ? '?' + t : ''; }
 $('precoProd').textContent = eur(PRINCIPAL.valor);
-if (window.fbq) fbq('track', 'InitiateCheckout', {value: PRINCIPAL.valor/100, currency: 'EUR', content_name: PRINCIPAL.nome});
+if (window.fbq) fbq('track', 'InitiateCheckout', {value: PRINCIPAL.valor/100, currency: 'EUR', content_name: PRINCIPAL.nome, checkout_variant: window.CFAM_CK || 'A'});
 
 const box = $('bumps');
 if (!MODO_UPSELL) BUMPS.forEach(b => {
@@ -338,6 +345,8 @@ const NAV = (() => {
   if (fbclid && !fbc.endsWith('.' + fbclid)) { fbc = 'fb.1.' + agora + '.' + fbclid; gravarCookie('_fbc', fbc, 90); }
   return {fbp, fbc, vid, url: location.href};
 })();
+// visita do teste A/B/C (contagem por visitante único/dia na função /api/ab)
+if (window.CFAM_CK) try { navigator.sendBeacon('/api/ab', JSON.stringify({ck: window.CFAM_CK, vid: NAV.vid})); } catch (e) {}
 
 // Captura do lead: assim que há um e-mail válido, guarda os dados num pagamento pendente no Stripe
 // (nada é cobrado). Se a pessoa desistir, a recuperação (e-mails + SMS) consegue chegar a ela.
@@ -353,7 +362,7 @@ function capturarLead(){
   leadFila = leadFila.then(async () => {
     try {
       const r = await fetch('/api/pagamento', {method: 'POST', headers: {'Content-Type': 'application/json'}, keepalive: true,
-        body: JSON.stringify({...NAV, lead: true, pi: leadPI || undefined, email, nome, telefone: tel ? '+351' + tel : '', bumps: [...sel], oferta: E_BACK ? 'back' : undefined, utm: location.search.slice(1)})});
+        body: JSON.stringify({...NAV, ck: window.CFAM_CK || '', lead: true, pi: leadPI || undefined, email, nome, telefone: tel ? '+351' + tel : '', bumps: [...sel], oferta: E_BACK ? 'back' : undefined, utm: location.search.slice(1)})});
       const d = await r.json();
       if (r.ok && d.pi) leadPI = d.pi;
     } catch (e) {}
@@ -378,7 +387,7 @@ $('form').addEventListener('submit', async e => {
     await leadFila.catch(() => {}); // espera a captura em curso, para reaproveitar o mesmo pagamento
     tentouPagar = true; const piLead = leadPI; leadPI = null; // o lead passa a ser o pagamento desta tentativa
     const r = await fetch('/api/pagamento', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({...NAV, pi: piLead || undefined, email, nome, telefone: tel ? '+351' + tel : '', bumps: MODO_UPSELL ? [] : [...sel], oferta: EM_OFERTA ? OFERTA : undefined, utm: location.search.slice(1)})});
+      body: JSON.stringify({...NAV, ck: window.CFAM_CK || '', pi: piLead || undefined, email, nome, telefone: tel ? '+351' + tel : '', bumps: MODO_UPSELL ? [] : [...sel], oferta: EM_OFERTA ? OFERTA : undefined, utm: location.search.slice(1)})});
     const d = await r.json();
     if (!r.ok) throw new Error(d.erro);
     // guarda os dados para o próximo checkout (upsell/downsell)

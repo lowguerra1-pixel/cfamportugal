@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baralho da Constelação Familiar — Finalizar compra</title>
+<meta name="robots" content="noindex">
+<!-- Teste A/B/C — variante C: "confiança primeiro", em 2 passos.
+     Passo 1: o que recebes (imagens reais do kit), como recebes, garantia de 14 dias e os dados (e-mail, nome).
+     Passo 2: pagamento + um único order bump compacto. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1688358042399531');fbq('track','PageView');
+</script>
+<style>
+:root{--roxo:#49305F;--roxo-esc:#2E1D3D;--ouro:#A6810C;--ouro-cl:#E9C46A;--creme:#F7F0E3;--fundo:#F6F1EA;--txt:#1F2430;--sub:#6B7280;--borda:#E6DFD4;--verde:#1E7B4F}
+*{box-sizing:border-box}
+body{margin:0;font-family:'DM Sans',system-ui,sans-serif;background:var(--fundo);color:var(--txt);font-size:15px}
+.faixa-topo{background:var(--roxo-esc);color:#fff;font-size:12.5px;text-align:center;padding:8px 10px}
+.faixa-topo b{color:var(--ouro-cl)}
+.wrap{max-width:540px;margin:0 auto;padding:14px 14px 40px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(46,29,61,.06)}
+.passos-topo{display:flex;gap:8px;margin:2px 0 12px;font-size:12.5px;font-weight:700;color:var(--sub)}
+.passos-topo div{flex:1;text-align:center;padding:7px;border-radius:999px;background:#EDE6DA}
+.passos-topo div.on{background:var(--roxo);color:#fff}
+.hero{text-align:center;background:linear-gradient(#FBF6EE,#F3E8D6);border:1px solid #EADFC7}
+.hero img{width:100%;max-width:250px;height:auto;display:block;margin:0 auto}
+.hero h1{font-family:'Cinzel',serif;font-size:21px;line-height:1.15;margin:6px 0 6px;color:var(--roxo-esc)}
+.ancora{font-size:14px;color:var(--sub)}
+.ancora s{color:#B42318}
+.ancora b{font-size:24px;color:var(--roxo-esc);margin-left:6px}
+h2{font-size:15.5px;margin:0 0 12px;color:var(--roxo-esc)}
+label{display:block;font-size:13px;margin:10px 0 5px;color:#374151}
+label .op{font-weight:400;color:var(--sub)}
+input[type=email],input[type=text],input[type=tel]{width:100%;height:50px;border:1px solid var(--borda);border-radius:10px;padding:0 14px;font:inherit;font-size:16px}
+input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
+.tel{display:flex;border:1px solid var(--borda);border-radius:10px;overflow:hidden}
+.tel span{display:flex;align-items:center;padding:0 12px;background:#FAF7F2;border-right:1px solid var(--borda);font-size:14px;white-space:nowrap}
+.tel input{border:0;border-radius:0}
+.btn{width:100%;min-height:58px;border:0;border-radius:12px;background:var(--roxo);color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer;margin-top:14px;padding:10px;line-height:1.2;box-shadow:0 6px 16px rgba(73,48,95,.25)}
+.btn small{display:block;font-size:12.5px;font-weight:500;opacity:.85;margin-top:3px}
+.btn:disabled{opacity:.6;cursor:wait}
+.erro{color:#B42318;font-size:13px;margin-top:8px;min-height:18px}
+.mini{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:10px}
+.itens{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{border:1px solid var(--borda);border-radius:10px;overflow:hidden;background:#FFFDF9}
+.item img{width:100%;aspect-ratio:2/1;object-fit:cover;display:block;background:var(--creme)}
+.item div{padding:7px 9px;font-size:12.5px;font-weight:700;line-height:1.25;color:var(--roxo-esc)}
+.bonus{margin-top:12px;padding:12px;border-radius:10px;background:#FFF8E6;border:1px dashed var(--ouro-cl);font-size:13px;line-height:1.5}
+.bonus b{color:var(--ouro)}
+.como{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.como li{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;font-size:14px;line-height:1.35}
+.como li span{width:38px;height:38px;border-radius:10px;background:var(--creme);display:grid;place-items:center;font-size:18px}
+.garantia{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center;background:#FFFBF2;border:1px solid #EADFC7}
+.garantia img{width:92px;height:92px}
+.garantia h3{margin:0 0 4px;font-size:16px;color:var(--roxo-esc)}
+.garantia p{margin:0;font-size:13.5px;line-height:1.45}
+.dep{display:none}
+.dep.tem{display:block}
+.dep blockquote{margin:0 0 10px;padding:12px;border-radius:10px;background:#FAF7F2;font-size:14px;line-height:1.45}
+.dep cite{display:block;margin-top:6px;font-style:normal;font-size:12px;font-weight:700;color:var(--sub)}
+/* passo 2 */
+#passo2{display:none}
+body.p2 #passo1{display:none}
+body.p2 #passo2{display:block}
+.quem{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px;color:var(--sub);margin-bottom:12px}
+.quem b{color:var(--txt)}
+.quem button{border:0;background:none;color:var(--roxo);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0}
+#pagamento{min-height:120px}
+.demo{border:1px dashed var(--borda);border-radius:10px;padding:14px;color:var(--sub);font-size:13px;background:#FAFAFB}
+.bump{display:grid;grid-template-columns:22px 48px 1fr auto;gap:10px;align-items:center;margin-top:14px;padding:12px;border:2px dashed var(--ouro-cl);border-radius:10px;background:#FFFCF2;cursor:pointer;font-size:13px;line-height:1.35}
+.bump.on{border-style:solid;border-color:var(--ouro);background:#FFF6DA}
+.bump input{width:20px;height:20px;accent-color:var(--ouro);margin:0}
+.bump img{width:48px;height:48px;border-radius:6px;object-fit:cover}
+.bump .bt b{display:block;color:var(--ouro);font-size:13.5px}
+.bump .bt small{color:var(--sub)}
+.bump .bp{font-weight:700;white-space:nowrap}
+.resumo{margin-top:14px;padding-top:12px;border-top:1px solid var(--borda)}
+.resumo .l{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;margin:5px 0}
+.resumo .l span:last-child{white-space:nowrap}
+.resumo .t{display:flex;justify-content:space-between;font-size:20px;font-weight:700;margin-top:8px}
+.gar-mini{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:13px;line-height:1.4;color:#4B5563}
+.gar-mini img{width:44px;height:44px}
+
+/* banner em imagem (Dra. Rô + kit); o preço é HTML por cima, porque o back-redirect usa 9 € */
+.bn{position:relative;border-radius:12px;overflow:hidden;margin-bottom:12px;background:#F2E5CF;line-height:0}
+.bn img{width:100%;height:auto;display:block}
+.bn .preco-selo{position:absolute;left:42.5%;bottom:7%;line-height:1;background:#2E1D3D;color:#fff;border:2px solid #C9A646;border-radius:8px;padding:5px 11px;text-align:center}
+.bn .preco-selo small{display:block;font-size:8.5px;font-weight:700;letter-spacing:.06em;margin-bottom:2px}
+.bn .preco-selo b{font-family:'Cinzel',serif;font-size:20px}
+
+.hero-preco{text-align:center;padding:12px}
+</style>
+</head>
+<body>
+<div class="faixa-topo">🔒 Pagamento seguro · 🛡️ <b>Garantia de 14 dias</b></div>
+
+<div class="wrap">
+  <div class="passos-topo"><div class="on" id="pt1">1. Os teus dados</div><div id="pt2">2. Pagamento</div></div>
+
+  <form id="form" novalidate>
+    <!-- ======= PASSO 1 ======= -->
+    <div id="passo1">
+      <div class="bn" id="banner" aria-label="Baralho da Constelação Familiar, criado pela Dra. Rô"><picture><img src="/images/checkout/banner-mob.webp" width="1170" height="792" alt="Baralho da Constelação Familiar, criado pela Dra. Rô" fetchpriority="high"></picture><div class="preco-selo"><small>POR APENAS</small><b data-preco-curto>19 €</b></div></div>
+      <div class="card hero-preco"><div class="ancora">Materiais que valeriam <s>144 €</s> · hoje <b data-preco>19,00 €</b></div></div>
+
+      <div class="card">
+        <h2>Para onde enviamos o teu acesso?</h2>
+        <label for="email">E-mail</label>
+        <input type="email" id="email" placeholder="O teu melhor e-mail" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
+        <label for="nome">Nome</label>
+        <input type="text" id="nome" placeholder="O teu nome" autocomplete="name" autocapitalize="words" enterkeyhint="next" required>
+        <label for="tel">Telemóvel <span class="op">(opcional, para te avisarmos por SMS)</span></label>
+        <div class="tel"><span>🇵🇹 +351</span><input type="tel" id="tel" placeholder="912 345 678" autocomplete="tel-national" inputmode="numeric" enterkeyhint="done"></div>
+        <button class="btn" id="continuar" type="button">Continuar para o pagamento →<small>Ainda não pagas nada neste passo</small></button>
+        <div class="erro" id="erro1" role="alert"></div>
+        <div class="mini"><span>📩 Acesso por e-mail</span><span>📱 Telemóvel ou computador</span><span>🖨️ Pronto a imprimir</span></div>
+      </div>
+
+      <div class="card">
+        <h2>O que recebes hoje</h2>
+        <div class="itens">
+          <div class="item"><img src="/images/produto/01-baralho-250-cartas-300.webp" alt="" loading="lazy"><div>Baralho com 250 cartas</div></div>
+          <div class="item"><img src="/images/produto/02-manual-do-campo-300.webp" alt="" loading="lazy"><div>Manual do Campo</div></div>
+          <div class="item"><img src="/images/produto/03-guia-7-tiragens-300.webp" alt="" loading="lazy"><div>Guia de 7 Tiragens Prontas</div></div>
+          <div class="item"><img src="/images/produto/04-falas-sistemicas-de-cura-300.webp" alt="" loading="lazy"><div>Falas Sistémicas de Cura</div></div>
+          <div class="item"><img src="/images/produto/05-ritual-dos-7-dias-300.webp" alt="" loading="lazy"><div>Ritual dos 7 Dias</div></div>
+          <div class="item"><img src="/images/produto/06-protocolo-pro-terapeuta-300.webp" alt="" loading="lazy"><div>Protocolo para o Terapeuta</div></div>
+        </div>
+        <div class="bonus"><b>+ 5 bónus incluídos:</b> Oráculo da Reconciliação (65 cartas de Ho’oponopono), Meditação Guiada de Reconciliação Ancestral (áudio), Guia “Honrar Sem Repetir”, Cartela de Bolso e Protocolo de Proteção Energética.</div>
+      </div>
+
+      <div class="card">
+        <h2>Como recebes</h2>
+        <ul class="como">
+          <li><span>💳</span>Pagas por MB WAY, cartão ou Multibanco.</li>
+          <li><span>📩</span>Nos minutos seguintes chega ao teu e-mail o link de acesso (vê também o spam).</li>
+          <li><span>📱</span>Abres tudo no telemóvel, tablet ou computador. É material digital: podes descarregar e imprimir as cartas quando quiseres.</li>
+        </ul>
+      </div>
+
+      <div class="card garantia">
+        <img src="/images/site/garantee-1-300x300.webp" alt="Garantia de 14 dias" loading="lazy">
+        <div>
+          <h3>Garantia incondicional de 14 dias</h3>
+          <p>Experimenta o Baralho durante 14 dias. Se por qualquer motivo não gostares, respondes ao e-mail de acesso e devolvemos os teus 19 € por inteiro. Sem perguntas.</p>
+        </div>
+      </div>
+
+      <!-- Depoimentos: só aparecem quando a lista DEPOIMENTOS (fundo da página) tiver depoimentos reais. -->
+      <div class="card dep" id="dep"><h2>Quem já usa</h2><div id="depLista"></div></div>
+    </div>
+
+    <!-- ======= PASSO 2 ======= -->
+    <div id="passo2">
+      <div class="card">
+        <div class="quem"><span>A enviar para <b id="quemEmail"></b></span><button type="button" id="voltar">alterar</button></div>
+        <h2>Escolhe como pagar</h2>
+        <div id="pagamento"></div>
+        <div id="bumps"></div>
+        <div class="resumo">
+          <div id="linhas"></div>
+          <div class="t"><span>Total</span><span id="total">19,00 €</span></div>
+        </div>
+        <button class="btn" id="btn" type="submit">Receber o meu Baralho<small>Acesso enviado para o teu e-mail</small></button>
+        <div class="erro" id="erro" role="alert"></div>
+        <div class="gar-mini"><img src="/images/site/garantee-1-300x300.webp" alt=""><span><b>14 dias de garantia.</b> Se não gostares, devolvemos tudo.</span></div>
+        <div class="mini"><span>🔒 Pagamento processado pelo Stripe</span></div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script src="/checkout/nucleo.js"></script>
+<script>
+// Depoimentos reais (texto + nome abreviado + cidade). Vazio = a secção não aparece.
+// Ex.: {texto: '...', autor: 'Maria S., Braga'}
+const DEPOIMENTOS = [];
+
+const ck = CFAM.iniciar({ck: 'C', bumps: ['cfam_bump_combo'], pagamentoNaEntrada: false});
+const $ = id => document.getElementById(id);
+
+if (DEPOIMENTOS.length) {
+  $('depLista').innerHTML = DEPOIMENTOS.map(d => `<blockquote>${d.texto}<cite>${d.autor}</cite></blockquote>`).join('');
+  $('dep').classList.add('tem');
+}
+
+let pagamentoMontado = false;
+function irParaPagamento() {
+  $('erro1').textContent = '';
+  // valida com a mesma regra do núcleo (as mensagens aparecem no #erro do passo 2, então copiamos)
+  if (!ck.validarDados()) { $('erro1').textContent = $('erro').textContent; return; }
+  ck.capturarLead();
+  $('quemEmail').textContent = $('email').value.trim();
+  document.body.classList.add('p2');
+  $('pt1').classList.remove('on'); $('pt2').classList.add('on');
+  window.scrollTo({top: 0});
+  if (window.fbq) fbq('trackCustom', 'CheckoutPasso2', {checkout_variant: 'C'});
+  if (!pagamentoMontado) { pagamentoMontado = true; ck.montarPagamento(); }
+}
+$('continuar').addEventListener('click', irParaPagamento);
+// Enter no passo 1 avança em vez de tentar pagar
+['email', 'nome', 'tel'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); irParaPagamento(); } }));
+$('voltar').addEventListener('click', () => {
+  document.body.classList.remove('p2');
+  $('pt2').classList.remove('on'); $('pt1').classList.add('on');
+  $('email').focus();
+});
+</script>
+</body>
+</html>
