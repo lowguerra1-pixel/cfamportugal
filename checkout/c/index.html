@@ -120,8 +120,6 @@ body.p2 #passo2{display:block}
 .av-img figcaption{font-size:11.5px;color:#6B7280;line-height:1.35;margin-top:5px}
 .av .drama{font-size:12px;color:#9CA3AF;font-weight:400}
 .av .ini img{width:48px;height:48px;border-radius:50%;object-fit:cover;display:block}
-.rodape{background:#111;color:#9CA3AF;font-size:12px;line-height:1.55;padding:22px 18px 28px;text-align:center}
-.rodape p{max-width:520px;margin:0 auto 8px}
 </style>
 </head>
 <body>
@@ -219,11 +217,6 @@ body.p2 #passo2{display:block}
   </form>
 </div>
 
-<footer class="rodape">
-  <p>Os perfis, as fotografias de perfil e os testemunhos apresentados nesta página são ilustrativos e fictícios, e serão substituídos por avaliações reais de clientes. As imagens do material impresso são ilustrativas e não foram fornecidas pelas pessoas dos testemunhos.</p>
-  <p>O Baralho da Constelação Familiar é um produto digital: recebes os ficheiros em PDF para imprimir em casa. Não há envio de caixa nem de qualquer produto físico.</p>
-</footer>
-
 <script src="/checkout/nucleo.js"></script>
 <script>
 // Depoimentos: EXEMPLOS DRAMATIZADOS (marcados como tal na página) até serem substituídos por avaliações reais.
@@ -243,7 +236,7 @@ if (DEPOIMENTOS.length) {
   const esc = t => t.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
   const ini = n => n.split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase();
   const LEGENDA = 'Imagem ilustrativa do material impresso — não fornecida pela pessoa que presta o testemunho.';
-  $('depN').textContent = DEPOIMENTOS.some(d => d.dramatizado !== false) ? 'Testemunhos ilustrativos · ver nota no fim da página.' : DEPOIMENTOS.length + ' opiniões';
+  $('depN').textContent = DEPOIMENTOS.some(d => d.dramatizado !== false) ? 'Testemunhos e perfis ilustrativos (fictícios).' : DEPOIMENTOS.length + ' opiniões';
   $('depLista').innerHTML = DEPOIMENTOS.map(d => `<div class="av">${d.img ? `<figure class="av-img"><img src="${d.img}" alt="Imagem ilustrativa do baralho impresso" loading="lazy" width="800" height="800"><figcaption>${LEGENDA}</figcaption></figure>` : ''}<div class="cab"><div class="ini">${d.avatar ? `<img src="${d.avatar}" alt="Avatar ilustrativo" width="48" height="48" loading="lazy">` : ini(d.nome)}</div><div class="quem"><b>${esc(d.nome)}</b><small>${esc(d.perfil)}${d.dramatizado !== false ? '<span class="drama"> · perfil fictício</span>' : ''}</small></div></div><div class="est">★★★★★</div><div class="tit">${esc(d.titulo)}</div><p>${esc(d.texto)}</p></div>`).join('');
   $('dep').classList.add('tem');
 }
