@@ -20,10 +20,42 @@ async function precos() {
   return out;
 }
 
-const json = (status, body) => new Response(JSON.stringify(body), {
-  status,
-  headers: { "Content-Type": "application/json" },
-});
+const json = (status, body, cookies = []) => {
+  const headers = new Headers({ "Content-Type": "application/json" });
+  for (const c of cookies) headers.append("Set-Cookie", c);
+  return new Response(JSON.stringify(body), { status, headers });
+};
+
+// Dados do navegador para a API de Conversões da Meta (o app envia o Purchase com eles).
+const FBP = /^fb\.\d\.\d+\.\d+$/;
+const FBC = /^fb\.\d\.\d+\.[\w-]{10,400}$/;
+const VID = /^[a-z0-9-]{8,64}$/i;
+function navegador(req, dados) {
+  const h = (k) => req.headers.get(k) || "";
+  const ip = (h("x-nf-client-connection-ip") || h("x-forwarded-for").split(",")[0]).trim();
+  const fbp = String(dados.fbp || "");
+  const fbc = String(dados.fbc || "");
+  const vid = String(dados.vid || "");
+  let url = "";
+  try { const u = new URL(String(dados.url || "")); url = u.origin + u.pathname; } catch {}
+  return {
+    fbp: FBP.test(fbp) ? fbp : "",
+    fbc: FBC.test(fbc) ? fbc : "",
+    vid: VID.test(vid) ? vid : "",
+    ip: /^[0-9a-f.:]{3,45}$/i.test(ip) ? ip : "",
+    ua: h("user-agent").slice(0, 490),
+    url: url.slice(0, 200),
+  };
+}
+// Regrava os cookies pelo servidor: no Safari/iPhone, cookies criados por script duram só 7 dias.
+function cookiesPrimeiraParte(nav) {
+  const c = (k, v, dias) => `${k}=${v}; Max-Age=${dias * 86400}; Path=/; Secure; SameSite=Lax`;
+  const out = [];
+  if (nav.fbp) out.push(c("_fbp", nav.fbp, 90));
+  if (nav.fbc) out.push(c("_fbc", nav.fbc, 90));
+  if (nav.vid) out.push(c("_cfam_vid", nav.vid, 365));
+  return out;
+}
 
 export default async (req) => {
   if (req.method === "GET") {
@@ -46,8 +78,15 @@ export default async (req) => {
   const comBumps = !oferta || oferta === "back";
   const bumps = comBumps && Array.isArray(dados.bumps) ? [...new Set(dados.bumps)].filter((b) => BUMPS.includes(b)) : [];
 
+  // lead = a pessoa preencheu o e-mail mas ainda não clicou em pagar. Cria (ou atualiza) um pagamento
+  // pendente com os dados dela, para a recuperação a alcançar se desistir. Nada é cobrado.
+  const lead = dados.lead === true && (!oferta || oferta === "back");
+  const piAnterior = /^pi_[A-Za-z0-9]+$/.test(String(dados.pi || "")) ? String(dados.pi) : null;
+
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(400, { erro: "Indica um e-mail válido." });
-  if (nome.length < 2) return json(400, { erro: "Indica o teu nome." });
+  if (!lead && nome.length < 2) return json(400, { erro: "Indica o teu nome." });
+
+  const nav = navegador(req, dados);
 
   try {
     const tabela = await precos();
@@ -57,14 +96,11 @@ export default async (req) => {
     const existentes = await stripe.customers.list({ email, limit: 1 });
     const cliente = existentes.data[0]
       ? existentes.data[0]
-      : await stripe.customers.create({ email, name: nome, phone: telefone || undefined });
+      : await stripe.customers.create({ email, name: nome || undefined, phone: telefone || undefined });
 
-    const pi = await stripe.paymentIntents.create({
+    const campos = {
       amount: total,
-      currency: "eur",
       customer: cliente.id,
-      // mesmos métodos do checkout (Apple Pay / Google Pay vêm pelo "card")
-      payment_method_types: ["card", "mb_way", "multibanco"],
       receipt_email: email,
       description: itens.map((id) => tabela[id].nome).join(" + "),
       metadata: {
@@ -75,10 +111,35 @@ export default async (req) => {
         nome,
         telefone,
         utm: String(dados.utm || "").slice(0, 450),
+        lead: lead ? "1" : "",
+        ...nav,
       },
-    });
+    };
 
-    return json(200, { clientSecret: pi.client_secret, total });
+    // Reaproveita o pagamento criado na captura do lead (um só pagamento por visita no Stripe).
+    // Só serve se ainda for um lead deste funil, sem tentativa de pagamento, criado há menos de 24 h.
+    let pi = null;
+    if (piAnterior) {
+      try {
+        const ant = await stripe.paymentIntents.retrieve(piAnterior);
+        const valido = ant.metadata?.funil === "CFAM" && ant.metadata?.lead === "1" &&
+          ant.status === "requires_payment_method" && !ant.last_payment_error &&
+          Date.now() / 1000 - ant.created < 24 * 3600;
+        if (valido) pi = await stripe.paymentIntents.update(ant.id, campos);
+      } catch (e) { pi = null; }
+    }
+    if (!pi) {
+      pi = await stripe.paymentIntents.create({
+        ...campos,
+        currency: "eur",
+        // mesmos métodos do checkout (Apple Pay / Google Pay vêm pelo "card")
+        payment_method_types: ["card", "mb_way", "multibanco"],
+      });
+    }
+
+    const cookies = cookiesPrimeiraParte(nav);
+    if (lead) return json(200, { pi: pi.id }, cookies);
+    return json(200, { clientSecret: pi.client_secret, total, pi: pi.id }, cookies);
   } catch (e) {
     console.error(e);
     return json(500, { erro: "Não foi possível iniciar o pagamento. Tenta novamente." });
