@@ -107,7 +107,7 @@ body.p2 #passo2{display:block}
 .av{border-top:1px solid var(--borda);padding:14px 0 4px}
 .av:first-of-type{border-top:0;padding-top:4px}
 .av .cab{display:flex;align-items:center;gap:10px}
-.av .ini{width:36px;height:36px;border-radius:50%;background:#EDE5F3;color:var(--roxo);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.av .ini{width:48px;height:48px;border-radius:50%;background:#EDE5F3;color:var(--roxo);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
 .av .quem b{display:block;font-size:14px}
 .av .quem small{color:var(--sub);font-size:12px}
 .av .est{color:#F5A400;font-size:14px;letter-spacing:1px;margin:8px 0 2px}
@@ -119,6 +119,7 @@ body.p2 #passo2{display:block}
 .av-img img{width:100%;aspect-ratio:1/1;max-height:320px;object-fit:cover;border-radius:10px;display:block;background:var(--creme)}
 .av-img figcaption{font-size:11.5px;color:#6B7280;line-height:1.35;margin-top:5px}
 .av .drama{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;color:#92400E;background:#FEF3C7;border-radius:4px;padding:2px 6px;margin-left:6px;vertical-align:middle}
+.av .ini img{width:48px;height:48px;border-radius:50%;object-fit:cover;display:block}
 </style>
 </head>
 <body>
@@ -221,11 +222,11 @@ body.p2 #passo2{display:block}
 // Depoimentos: EXEMPLOS DRAMATIZADOS (marcados como tal na página) até serem substituídos por avaliações reais.
 // Ao trocar por uma avaliação real, pôr dramatizado: false. Imagens: ilustrativas, não fornecidas pelas pessoas.
 const DEPOIMENTOS = [
-  {img: '/images/checkout/ugc1-caixa-na-mao.webp', nome: 'Sandra A.', perfil: 'Terapeuta holística', titulo: 'Ficaram lindíssimas', texto: 'Adorei o baralho! Mandei imprimir e plastificar as cartas e ficaram lindíssimas. Já trabalho com outros baralhos, mas este está muito bem organizado. Ter as cartas divididas por temas dá imenso jeito nas consultas. Estou muito contente com a compra. ❤️'},
-  {img: '/images/checkout/ugc2-flatlay-cama.webp', nome: 'Paula F.', perfil: 'Interessada em autoconhecimento', titulo: 'Valeu mesmo a pena', texto: 'Confesso que estava um bocadinho de pé atrás por ser em formato digital, mas valeu mesmo a pena. Imprimi tudo cá em casa e passei a tarde de domingo a recortar as cartas. Não estava à espera de receber tanto material por 19 euros.'},
-  {img: '/images/checkout/ugc3-carta-no-sofa.webp', nome: 'Ana R.', perfil: 'Iniciante em constelação familiar', titulo: 'Está tudo bem explicado', texto: 'Recebi tudo logo no e-mail 😊 Ainda estou a explorar o baralho, mas gostei muito da forma como o manual explica as tiragens. Não tenho formação em constelações e estava com receio de não perceber nada. Afinal está tudo bastante bem explicado.'},
-  {img: '/images/checkout/ugc4-tiragem-mesa.webp', nome: 'Cristina M.', perfil: 'Consteladora familiar', titulo: 'Que trabalho tão bonito', texto: 'Que trabalho tão bonito! Já tinha alguns materiais de constelação, mas faltava-me algo deste género para as sessões individuais. Gostei particularmente das cartas dos excluídos e das falas sistémicas. Nota-se que houve cuidado na organização do material. Muitos parabéns.'},
-  {img: '/images/checkout/ugc5-unboxing.webp', nome: 'Ricardo M.', perfil: 'Terapeuta integrativo', titulo: 'Preço bastante justo', texto: 'Muito bom material. Comprei sobretudo pelo baralho, mas o protocolo para terapeutas acabou por me surpreender. Gostei também de poder consultar tudo no telemóvel. Pela quantidade de conteúdo que traz, acho o preço bastante justo. Recomendo.'},
+  {img: '/images/checkout/ugc1-caixa-na-mao.webp', nome: 'Sandra A.', avatar: '/images/checkout/av-sandra.webp', perfil: 'Terapeuta holística', titulo: 'Ficaram lindíssimas', texto: 'Adorei o baralho! Mandei imprimir e plastificar as cartas e ficaram lindíssimas. Já trabalho com outros baralhos, mas este está muito bem organizado. Ter as cartas divididas por temas dá imenso jeito nas consultas. Estou muito contente com a compra. ❤️'},
+  {img: '/images/checkout/ugc2-flatlay-cama.webp', nome: 'Paula F.', avatar: '/images/checkout/av-paula.webp', perfil: 'Interessada em autoconhecimento', titulo: 'Valeu mesmo a pena', texto: 'Confesso que estava um bocadinho de pé atrás por ser em formato digital, mas valeu mesmo a pena. Imprimi tudo cá em casa e passei a tarde de domingo a recortar as cartas. Não estava à espera de receber tanto material por 19 euros.'},
+  {img: '/images/checkout/ugc3-carta-no-sofa.webp', nome: 'Ana R.', avatar: '/images/checkout/av-ana.webp', perfil: 'Iniciante em constelação familiar', titulo: 'Está tudo bem explicado', texto: 'Recebi tudo logo no e-mail 😊 Ainda estou a explorar o baralho, mas gostei muito da forma como o manual explica as tiragens. Não tenho formação em constelações e estava com receio de não perceber nada. Afinal está tudo bastante bem explicado.'},
+  {img: '/images/checkout/ugc4-tiragem-mesa.webp', nome: 'Cristina M.', avatar: '/images/checkout/av-cristina.webp', perfil: 'Consteladora familiar', titulo: 'Que trabalho tão bonito', texto: 'Que trabalho tão bonito! Já tinha alguns materiais de constelação, mas faltava-me algo deste género para as sessões individuais. Gostei particularmente das cartas dos excluídos e das falas sistémicas. Nota-se que houve cuidado na organização do material. Muitos parabéns.'},
+  {img: '/images/checkout/ugc5-unboxing.webp', nome: 'Ricardo M.', avatar: '/images/checkout/av-ricardo.webp', perfil: 'Terapeuta integrativo', titulo: 'Preço bastante justo', texto: 'Muito bom material. Comprei sobretudo pelo baralho, mas o protocolo para terapeutas acabou por me surpreender. Gostei também de poder consultar tudo no telemóvel. Pela quantidade de conteúdo que traz, acho o preço bastante justo. Recomendo.'},
 ];
 
 const ck = CFAM.iniciar({ck: 'C', bumps: ['cfam_bump_combo'], pagamentoNaEntrada: false});
@@ -235,8 +236,8 @@ if (DEPOIMENTOS.length) {
   const esc = t => t.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
   const ini = n => n.split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase();
   const LEGENDA = 'Imagem ilustrativa do material impresso — não fornecida pela pessoa que presta o testemunho.';
-  $('depN').textContent = DEPOIMENTOS.some(d => d.dramatizado !== false) ? 'Exemplos dramatizados, a substituir por avaliações reais de clientes.' : DEPOIMENTOS.length + ' opiniões';
-  $('depLista').innerHTML = DEPOIMENTOS.map(d => `<div class="av">${d.img ? `<figure class="av-img"><img src="${d.img}" alt="Imagem ilustrativa do baralho impresso" loading="lazy" width="800" height="800"><figcaption>${LEGENDA}</figcaption></figure>` : ''}<div class="cab"><div class="ini">${ini(d.nome)}</div><div class="quem"><b>${esc(d.nome)}${d.dramatizado !== false ? '<span class="drama">Exemplo dramatizado</span>' : ''}</b><small>${esc(d.perfil)}</small></div></div><div class="est">★★★★★</div><div class="tit">${esc(d.titulo)}</div><p>${esc(d.texto)}</p></div>`).join('');
+  $('depN').textContent = DEPOIMENTOS.some(d => d.dramatizado !== false) ? 'Perfis, fotografias de perfil e testemunhos ilustrativos (fictícios), a substituir por avaliações reais de clientes.' : DEPOIMENTOS.length + ' opiniões';
+  $('depLista').innerHTML = DEPOIMENTOS.map(d => `<div class="av">${d.img ? `<figure class="av-img"><img src="${d.img}" alt="Imagem ilustrativa do baralho impresso" loading="lazy" width="800" height="800"><figcaption>${LEGENDA}</figcaption></figure>` : ''}<div class="cab"><div class="ini">${d.avatar ? `<img src="${d.avatar}" alt="Avatar ilustrativo" width="48" height="48" loading="lazy">` : ini(d.nome)}</div><div class="quem"><b>${esc(d.nome)}${d.dramatizado !== false ? '<span class="drama">Perfil fictício</span>' : ''}</b><small>${esc(d.perfil)}</small></div></div><div class="est">★★★★★</div><div class="tit">${esc(d.titulo)}</div><p>${esc(d.texto)}</p></div>`).join('');
   $('dep').classList.add('tem');
 }
 
