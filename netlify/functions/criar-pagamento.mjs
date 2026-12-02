@@ -46,8 +46,13 @@ export default async (req) => {
   const comBumps = !oferta || oferta === "back";
   const bumps = comBumps && Array.isArray(dados.bumps) ? [...new Set(dados.bumps)].filter((b) => BUMPS.includes(b)) : [];
 
+  // lead = a pessoa preencheu o e-mail mas ainda não clicou em pagar. Cria (ou atualiza) um pagamento
+  // pendente com os dados dela, para a recuperação a alcançar se desistir. Nada é cobrado.
+  const lead = dados.lead === true && (!oferta || oferta === "back");
+  const piAnterior = /^pi_[A-Za-z0-9]+$/.test(String(dados.pi || "")) ? String(dados.pi) : null;
+
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(400, { erro: "Indica um e-mail válido." });
-  if (nome.length < 2) return json(400, { erro: "Indica o teu nome." });
+  if (!lead && nome.length < 2) return json(400, { erro: "Indica o teu nome." });
 
   try {
     const tabela = await precos();
@@ -57,14 +62,11 @@ export default async (req) => {
     const existentes = await stripe.customers.list({ email, limit: 1 });
     const cliente = existentes.data[0]
       ? existentes.data[0]
-      : await stripe.customers.create({ email, name: nome, phone: telefone || undefined });
+      : await stripe.customers.create({ email, name: nome || undefined, phone: telefone || undefined });
 
-    const pi = await stripe.paymentIntents.create({
+    const campos = {
       amount: total,
-      currency: "eur",
       customer: cliente.id,
-      // mesmos métodos do checkout (Apple Pay / Google Pay vêm pelo "card")
-      payment_method_types: ["card", "mb_way", "multibanco"],
       receipt_email: email,
       description: itens.map((id) => tabela[id].nome).join(" + "),
       metadata: {
@@ -75,10 +77,33 @@ export default async (req) => {
         nome,
         telefone,
         utm: String(dados.utm || "").slice(0, 450),
+        lead: lead ? "1" : "",
       },
-    });
+    };
 
-    return json(200, { clientSecret: pi.client_secret, total });
+    // Reaproveita o pagamento criado na captura do lead (um só pagamento por visita no Stripe).
+    // Só serve se ainda for um lead deste funil, sem tentativa de pagamento, criado há menos de 24 h.
+    let pi = null;
+    if (piAnterior) {
+      try {
+        const ant = await stripe.paymentIntents.retrieve(piAnterior);
+        const valido = ant.metadata?.funil === "CFAM" && ant.metadata?.lead === "1" &&
+          ant.status === "requires_payment_method" && !ant.last_payment_error &&
+          Date.now() / 1000 - ant.created < 24 * 3600;
+        if (valido) pi = await stripe.paymentIntents.update(ant.id, campos);
+      } catch (e) { pi = null; }
+    }
+    if (!pi) {
+      pi = await stripe.paymentIntents.create({
+        ...campos,
+        currency: "eur",
+        // mesmos métodos do checkout (Apple Pay / Google Pay vêm pelo "card")
+        payment_method_types: ["card", "mb_way", "multibanco"],
+      });
+    }
+
+    if (lead) return json(200, { pi: pi.id });
+    return json(200, { clientSecret: pi.client_secret, total, pi: pi.id });
   } catch (e) {
     console.error(e);
     return json(500, { erro: "Não foi possível iniciar o pagamento. Tenta novamente." });

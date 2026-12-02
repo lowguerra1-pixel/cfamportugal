@@ -321,6 +321,30 @@ let stripe = null;
   }
 })();
 
+// Captura do lead: assim que há um e-mail válido, guarda os dados num pagamento pendente no Stripe
+// (nada é cobrado). Se a pessoa desistir, a recuperação (e-mails + SMS) consegue chegar a ela.
+// Só no front e no back-redirect. Os envios vão em fila para nunca criar dois pagamentos.
+let leadPI = null, leadChave = '', leadFila = Promise.resolve(), tentouPagar = false;
+function capturarLead(){
+  if (MODO_UPSELL || !stripe || tentouPagar) return leadFila; // depois de clicar em pagar, a tentativa real é que conta
+  const email = $('email').value.trim().toLowerCase(), nome = $('nome').value.trim(), tel = $('tel').value.replace(/\D/g,'');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return leadFila;
+  const chave = [email, nome, tel].join('|');
+  if (chave === leadChave) return leadFila;
+  leadChave = chave;
+  leadFila = leadFila.then(async () => {
+    try {
+      const r = await fetch('/api/pagamento', {method: 'POST', headers: {'Content-Type': 'application/json'}, keepalive: true,
+        body: JSON.stringify({lead: true, pi: leadPI || undefined, email, nome, telefone: tel ? '+351' + tel : '', bumps: [...sel], oferta: E_BACK ? 'back' : undefined, utm: location.search.slice(1)})});
+      const d = await r.json();
+      if (r.ok && d.pi) leadPI = d.pi;
+    } catch (e) {}
+  });
+  return leadFila;
+}
+['email', 'nome', 'tel'].forEach(id => $(id).addEventListener('change', capturarLead));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') capturarLead(); });
+
 $('form').addEventListener('submit', async e => {
   e.preventDefault();
   $('erro').textContent = '';
@@ -333,8 +357,10 @@ $('form').addEventListener('submit', async e => {
     const {error: errSubmit} = await elements.submit();
     if (errSubmit) throw errSubmit;
     if (window.fbq) fbq('track', 'AddPaymentInfo', {value: total()/100, currency: 'EUR'});
+    await leadFila.catch(() => {}); // espera a captura em curso, para reaproveitar o mesmo pagamento
+    tentouPagar = true; const piLead = leadPI; leadPI = null; // o lead passa a ser o pagamento desta tentativa
     const r = await fetch('/api/pagamento', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({email, nome, telefone: tel ? '+351' + tel : '', bumps: MODO_UPSELL ? [] : [...sel], oferta: EM_OFERTA ? OFERTA : undefined, utm: location.search.slice(1)})});
+      body: JSON.stringify({pi: piLead || undefined, email, nome, telefone: tel ? '+351' + tel : '', bumps: MODO_UPSELL ? [] : [...sel], oferta: EM_OFERTA ? OFERTA : undefined, utm: location.search.slice(1)})});
     const d = await r.json();
     if (!r.ok) throw new Error(d.erro);
     // guarda os dados para o próximo checkout (upsell/downsell)
