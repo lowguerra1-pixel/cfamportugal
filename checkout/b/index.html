@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baralho da Constelação Familiar — Finalizar compra</title>
+<meta name="robots" content="noindex">
+<!-- Teste A/B/C — variante B: "compra em 30 segundos" (menos campos, sem order bumps, botão perto,
+     produto digital e garantia de 14 dias bem explícitos, sem cronómetro). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1688358042399531');fbq('track','PageView');
+</script>
+<style>
+:root{--roxo:#49305F;--roxo-esc:#2E1D3D;--ouro:#A6810C;--ouro-cl:#E9C46A;--creme:#F7F0E3;--fundo:#F3F0F6;--txt:#1F2430;--sub:#6B7280;--borda:#E3E0E8;--verde:#1E7B4F}
+*{box-sizing:border-box}
+body{margin:0;font-family:'DM Sans',system-ui,sans-serif;background:var(--fundo);color:var(--txt);font-size:15px}
+.faixa-topo{background:var(--roxo-esc);color:#fff;font-size:12.5px;text-align:center;padding:8px 10px;letter-spacing:.01em}
+.faixa-topo b{color:var(--ouro-cl)}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 40px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(46,29,61,.06)}
+.produto{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:center}
+.produto img{width:112px;height:110px;object-fit:contain;background:var(--creme);border-radius:10px;padding:4px}
+.produto h1{font-family:'Cinzel',serif;font-size:18px;line-height:1.15;margin:0 0 4px;color:var(--roxo-esc)}
+.produto .inc{font-size:13px;color:var(--sub);margin:0 0 8px;line-height:1.35}
+.produto .preco{display:flex;align-items:baseline;gap:8px}
+.produto .preco b{font-size:26px;color:var(--roxo-esc)}
+.produto .preco small{font-size:12px;color:var(--sub)}
+.digital{display:flex;align-items:center;gap:8px;background:#EEF8F2;color:var(--verde);border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:700;margin-top:12px;line-height:1.3}
+.digital span{font-size:20px}
+h2{font-size:15px;margin:0 0 10px;color:var(--roxo-esc)}
+h2 .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--roxo);color:#fff;font-size:12px;margin-right:6px}
+label{display:block;font-size:13px;margin:10px 0 5px;color:#374151}
+input[type=email],input[type=text]{width:100%;height:50px;border:1px solid var(--borda);border-radius:10px;padding:0 14px;font:inherit;font-size:16px}
+input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
+.dica{font-size:12px;color:var(--sub);margin-top:5px}
+#pagamento{min-height:120px}
+.demo{border:1px dashed var(--borda);border-radius:10px;padding:14px;color:var(--sub);font-size:13px;background:#FAFAFB}
+.btn{width:100%;min-height:58px;border:0;border-radius:12px;background:var(--roxo);color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer;margin-top:14px;padding:10px;line-height:1.2;box-shadow:0 6px 16px rgba(73,48,95,.25)}
+.btn small{display:block;font-size:12.5px;font-weight:500;opacity:.85;margin-top:3px}
+.btn:disabled{opacity:.6;cursor:wait}
+.erro{color:#B42318;font-size:13px;margin-top:8px;min-height:18px}
+.garantia{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center;margin-top:12px;padding:12px;border:1px solid #EADFC7;background:#FFFBF2;border-radius:12px}
+.garantia img{width:62px;height:62px}
+.garantia p{margin:0;font-size:13.5px;line-height:1.4}
+.garantia b{color:var(--roxo-esc)}
+.seguro{text-align:center;color:var(--sub);font-size:12px;margin-top:12px}
+.passos{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.passos li{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center;font-size:14px;line-height:1.35}
+.passos li span{width:36px;height:36px;border-radius:10px;background:var(--creme);display:grid;place-items:center;font-size:18px}
+.resumo{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--borda);font-weight:700}
+.resumo span:last-child{font-size:20px}
+</style>
+</head>
+<body>
+<div class="faixa-topo">🔒 Pagamento seguro · 🛡️ <b>Garantia de 14 dias</b></div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="produto">
+      <img src="/images/produto/kit-completo-300.webp" alt="Kit do Baralho da Constelação Familiar">
+      <div>
+        <h1>Baralho da Constelação Familiar</h1>
+        <p class="inc">250 cartas terapêuticas + manual com roteiros + guias de tiragem</p>
+        <div class="preco"><b data-preco>19,00 €</b><small>pagamento único</small></div>
+      </div>
+    </div>
+    <div class="digital"><span>📩</span>Produto digital: recebes o acesso no teu e-mail logo a seguir à compra. Usas no telemóvel ou no computador, e podes imprimir.</div>
+  </div>
+
+  <form class="card" id="form" novalidate>
+    <h2><span class="n">1</span>Para onde enviamos o teu acesso?</h2>
+    <label for="email">E-mail</label>
+    <input type="email" id="email" placeholder="O teu melhor e-mail" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
+    <div class="dica">É para este e-mail que vai o teu acesso. Confirma que está certo.</div>
+    <label for="nome">Nome</label>
+    <input type="text" id="nome" placeholder="O teu nome" autocomplete="name" autocapitalize="words" enterkeyhint="next" required>
+
+    <h2 style="margin-top:18px"><span class="n">2</span>Pagamento</h2>
+    <div id="pagamento"></div>
+
+    <div class="resumo"><span>Total</span><span id="total">19,00 €</span></div>
+
+    <button class="btn" id="btn" type="submit">Receber o meu Baralho agora<small>Acesso enviado para o teu e-mail</small></button>
+    <div class="erro" id="erro" role="alert"></div>
+
+    <div class="garantia">
+      <img src="/images/site/garantee-1-300x300.webp" alt="Garantia de 14 dias">
+      <p><b>14 dias de garantia incondicional.</b> Se não gostares, devolvemos os teus 19 € por inteiro. Basta responder ao e-mail de acesso. Sem perguntas.</p>
+    </div>
+    <div class="seguro">🔒 Pagamento processado pelo Stripe · MB WAY, cartão ou Multibanco</div>
+  </form>
+
+  <div class="card">
+    <h2>Como recebes</h2>
+    <ul class="passos">
+      <li><span>💳</span>Concluis o pagamento por MB WAY, cartão ou Multibanco.</li>
+      <li><span>📩</span>Nos minutos seguintes chega ao teu e-mail o link de acesso (vê também o spam).</li>
+      <li><span>📱</span>Abres o Baralho no telemóvel, tablet ou computador. E podes imprimir as cartas quando quiseres.</li>
+    </ul>
+  </div>
+</div>
+
+<script src="/checkout/nucleo.js"></script>
+<script>CFAM.iniciar({ck: 'B', bumps: []});</script>
+</body>
+</html>

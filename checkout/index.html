@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Baralho da Constelação Familiar — Finalizar compra</title>
 <meta name="robots" content="noindex">
+<script>
+// Teste A/B/C do checkout (só o front, sem ?oferta=): cada visitante fica sempre na mesma variante
+// (cookie _cfam_ck, 60 dias). ?ck=A|B|C força uma variante (para ver/testar). A = este ficheiro.
+(function(){
+  var q = new URLSearchParams(location.search);
+  if (q.get('oferta')) { window.CFAM_CK = ''; return; }
+  var m = document.cookie.match(/(?:^|; )_cfam_ck=([ABC])/), forc = (q.get('ck') || '').toUpperCase();
+  var ck = /^[ABC]$/.test(forc) ? forc : (m ? m[1] : 'ABC'.charAt(Math.floor(Math.random() * 3)));
+  document.cookie = '_cfam_ck=' + ck + '; Max-Age=' + 60*86400 + '; Path=/; SameSite=Lax; Secure';
+  window.CFAM_CK = ck;
+  if (ck !== 'A') { q.delete('ck'); var t = q.toString(); location.replace('/checkout/' + ck.toLowerCase() + '/' + (t ? '?' + t : '') + location.hash); }
+})();
+</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -201,7 +215,7 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
           <li>Material pronto para impressão</li>
           <li>Uso pessoal ou em sessão</li>
           <li>Funciona presencial ou online</li>
-          <li>Garantia incondicional de 7 dias</li>
+          <li>Garantia incondicional de 14 dias</li>
         </ul>
       </div>
       <div class="card dep"><div class="estrelas">★★★★★</div><p>Eu tinha medo de conduzir mal a sessão. Com os roteiros e as cartas, sinto muito mais segurança em cada atendimento.</p><div class="autor"><div class="av">FL</div>Fernanda L., Consteladora Familiar</div></div>
@@ -256,7 +270,7 @@ const $ = id => document.getElementById(id);
 // query de retorno sem o id do pagamento anterior (no upsell a URL traz o da compra do front)
 function queryRetorno(){ const q = new URLSearchParams(location.search); ['payment_intent','payment_intent_client_secret','redirect_status'].forEach(k => q.delete(k)); const t = q.toString(); return t ? '?' + t : ''; }
 $('precoProd').textContent = eur(PRINCIPAL.valor);
-if (window.fbq) fbq('track', 'InitiateCheckout', {value: PRINCIPAL.valor/100, currency: 'EUR', content_name: PRINCIPAL.nome});
+if (window.fbq) fbq('track', 'InitiateCheckout', {value: PRINCIPAL.valor/100, currency: 'EUR', content_name: PRINCIPAL.nome, checkout_variant: window.CFAM_CK || 'A'});
 
 const box = $('bumps');
 if (!MODO_UPSELL) BUMPS.forEach(b => {
@@ -338,6 +352,8 @@ const NAV = (() => {
   if (fbclid && !fbc.endsWith('.' + fbclid)) { fbc = 'fb.1.' + agora + '.' + fbclid; gravarCookie('_fbc', fbc, 90); }
   return {fbp, fbc, vid, url: location.href};
 })();
+// visita do teste A/B/C (contagem por visitante único/dia na função /api/ab)
+if (window.CFAM_CK) try { navigator.sendBeacon('/api/ab', JSON.stringify({ck: window.CFAM_CK, vid: NAV.vid})); } catch (e) {}
 
 // Captura do lead: assim que há um e-mail válido, guarda os dados num pagamento pendente no Stripe
 // (nada é cobrado). Se a pessoa desistir, a recuperação (e-mails + SMS) consegue chegar a ela.
@@ -353,7 +369,7 @@ function capturarLead(){
   leadFila = leadFila.then(async () => {
     try {
       const r = await fetch('/api/pagamento', {method: 'POST', headers: {'Content-Type': 'application/json'}, keepalive: true,
-        body: JSON.stringify({...NAV, lead: true, pi: leadPI || undefined, email, nome, telefone: tel ? '+351' + tel : '', bumps: [...sel], oferta: E_BACK ? 'back' : undefined, utm: location.search.slice(1)})});
+        body: JSON.stringify({...NAV, ck: window.CFAM_CK || '', lead: true, pi: leadPI || undefined, email, nome, telefone: tel ? '+351' + tel : '', bumps: [...sel], oferta: E_BACK ? 'back' : undefined, utm: location.search.slice(1)})});
       const d = await r.json();
       if (r.ok && d.pi) leadPI = d.pi;
     } catch (e) {}
@@ -378,7 +394,7 @@ $('form').addEventListener('submit', async e => {
     await leadFila.catch(() => {}); // espera a captura em curso, para reaproveitar o mesmo pagamento
     tentouPagar = true; const piLead = leadPI; leadPI = null; // o lead passa a ser o pagamento desta tentativa
     const r = await fetch('/api/pagamento', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({...NAV, pi: piLead || undefined, email, nome, telefone: tel ? '+351' + tel : '', bumps: MODO_UPSELL ? [] : [...sel], oferta: EM_OFERTA ? OFERTA : undefined, utm: location.search.slice(1)})});
+      body: JSON.stringify({...NAV, ck: window.CFAM_CK || '', pi: piLead || undefined, email, nome, telefone: tel ? '+351' + tel : '', bumps: MODO_UPSELL ? [] : [...sel], oferta: EM_OFERTA ? OFERTA : undefined, utm: location.search.slice(1)})});
     const d = await r.json();
     if (!r.ok) throw new Error(d.erro);
     // guarda os dados para o próximo checkout (upsell/downsell)
