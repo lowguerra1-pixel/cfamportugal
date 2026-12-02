@@ -147,7 +147,7 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
 /* banner em imagem (Dra. Rô + kit); o preço é HTML por cima, porque o back-redirect usa 9 € */
 .bn{position:relative;border-radius:12px;overflow:hidden;margin-bottom:12px;background:#F2E5CF;line-height:0}
 .bn img{width:100%;height:auto;display:block}
-.bn .preco-selo{position:absolute;left:38.5%;bottom:6%;line-height:1;background:#2E1D3D;color:#fff;border:2px solid #C9A646;border-radius:8px;padding:5px 11px;text-align:center}
+.bn .preco-selo{position:absolute;left:42.5%;bottom:7%;line-height:1;background:#2E1D3D;color:#fff;border:2px solid #C9A646;border-radius:8px;padding:5px 11px;text-align:center}
 .bn .preco-selo small{display:block;font-size:8.5px;font-weight:700;letter-spacing:.06em;margin-bottom:2px}
 .bn .preco-selo b{font-family:'Cinzel',serif;font-size:20px}
 @media (min-width:761px){.bn.largo .preco-selo{left:35.3%;bottom:4%;padding:5px 14px;display:flex;align-items:center;gap:8px}.bn.largo .preco-selo b{font-size:23px}.bn.largo .preco-selo small{font-size:10px;margin:0}}
@@ -160,7 +160,7 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
 </div></div>
 
 <div class="wrap">
-  <div class="bn largo" id="banner" aria-label="Baralho da Constelação Familiar, criado pela Dra. Rô"><picture><source media="(min-width:761px)" srcset="/images/checkout/banner-desk.webp" width="1680" height="520"><img src="/images/checkout/banner-mob.webp" width="780" height="460" alt="Baralho da Constelação Familiar, criado pela Dra. Rô" fetchpriority="high"></picture><div class="preco-selo"><small>POR APENAS</small><b id="seloPreco">19 €</b></div></div>
+  <div class="bn largo" id="banner" aria-label="Baralho da Constelação Familiar, criado pela Dra. Rô"><picture><source media="(min-width:761px)" srcset="/images/checkout/banner-desk.webp" width="1680" height="520"><img src="/images/checkout/banner-mob.webp" width="1170" height="792" alt="Baralho da Constelação Familiar, criado pela Dra. Rô" fetchpriority="high"></picture><div class="preco-selo"><small>POR APENAS</small><b id="seloPreco">19 €</b></div></div>
 
   <div class="grid">
     <main>
@@ -252,8 +252,8 @@ if (MODO_UPSELL) try {
   }
 } catch (e) {}
 const BUMPS = [
-  {id:'cfam_bump_empresarial', nome:'Constelação Empresarial e Profissional – Cobre Mais!', desc:'60 cartas do sistema organizacional + 4 tiragens prontas. Cobra mais a atender empresas!', img:'/images/checkout/bump-empresarial.webp', valor:390},
-  {id:'cfam_bump_kitclinico', nome:'Kit Clínico da Consteladora – Atenda e Cobre como Profissional', desc:'Para quem tem dificuldade em cobrar! Potencia os teus resultados e fideliza mais clientes!', img:'/images/checkout/bump-kitclinico.webp', valor:390},
+  {id:'cfam_bump_empresarial', nome:'Constelação Empresarial e Profissional – Cobra Mais!', desc:'60 cartas do sistema organizacional + 4 tiragens prontas. Cobra mais a atender empresas!', img:'/images/checkout/bump-empresarial.webp', valor:390},
+  {id:'cfam_bump_kitclinico', nome:'Kit Clínico da Consteladora – Atende e Cobra como Profissional', desc:'Para quem tem dificuldade em cobrar! Potencia os teus resultados e fideliza mais clientes!', img:'/images/checkout/bump-kitclinico.webp', valor:390},
   {id:'cfam_bump_genograma', nome:'Genograma Vivo + Diário do Campo 90 Dias', desc:'Mapa preenchível de 4 gerações com todos os símbolos sistémicos, mais 90 dias de registo. RECOMENDADO!', img:'/images/checkout/bump-genograma.webp', valor:390},
   {id:'cfam_bump_combo', nome:'Combo Baralho Constelação Familiar – TODOS OS PRODUTOS COM DESCONTO', desc:'Todos os produtos sobre o Baralho da Constelação Familiar num único COMBO!', img:'/images/checkout/bump-combo.webp', valor:936},
 ];
