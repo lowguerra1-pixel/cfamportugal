@@ -348,13 +348,15 @@ const NAV = (() => {
 // visita do teste A/B/C (contagem por visitante único/dia na função /api/ab)
 if (window.CFAM_CK) try { navigator.sendBeacon('/api/ab', JSON.stringify({ck: window.CFAM_CK, vid: NAV.vid})); } catch (e) {}
 
+// telemóvel PT: aceita 912345678, 351912345678 ou 00351912345678 → 9 dígitos (vazio se não for válido)
+function telNove(v){ let d = String(v||'').replace(/\D/g,'').replace(/^00/,''); if (d.length === 12 && d.startsWith('351')) d = d.slice(3); return d.length === 9 ? d : ''; }
 // Captura do lead: assim que há um e-mail válido, guarda os dados num pagamento pendente no Stripe
 // (nada é cobrado). Se a pessoa desistir, a recuperação (e-mails + SMS) consegue chegar a ela.
 // Só no front e no back-redirect. Os envios vão em fila para nunca criar dois pagamentos.
 let leadPI = null, leadChave = '', leadFila = Promise.resolve(), tentouPagar = false;
 function capturarLead(){
   if (MODO_UPSELL || !stripe || tentouPagar) return leadFila; // depois de clicar em pagar, a tentativa real é que conta
-  const email = $('email').value.trim().toLowerCase(), nome = $('nome').value.trim(), tel = $('tel').value.replace(/\D/g,'');
+  const email = $('email').value.trim().toLowerCase(), nome = $('nome').value.trim(), tel = telNove($('tel').value);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return leadFila;
   const chave = [email, nome, tel].join('|');
   if (chave === leadChave) return leadFila;
@@ -375,7 +377,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 $('form').addEventListener('submit', async e => {
   e.preventDefault();
   $('erro').textContent = '';
-  const email = $('email').value.trim(), nome = $('nome').value.trim(), tel = $('tel').value.replace(/\D/g,'');
+  const email = $('email').value.trim(), nome = $('nome').value.trim(), tel = telNove($('tel').value);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('erro').textContent = 'Indica um e-mail válido.'; $('email').focus(); return; }
   if (nome.length < 2) { $('erro').textContent = 'Indica o teu nome.'; $('nome').focus(); return; }
   if (!stripe) { $('erro').textContent = 'Pré-visualização: o pagamento ainda não está ligado.'; return; }
