@@ -12,7 +12,9 @@
   var q = new URLSearchParams(location.search);
   if (q.get('oferta')) { window.CFAM_CK = ''; return; }
   var m = document.cookie.match(/(?:^|; )_cfam_ck=([ABC])/), forc = (q.get('ck') || '').toUpperCase();
-  var ck = /^[ABC]$/.test(forc) ? forc : (m ? m[1] : 'ABC'.charAt(Math.floor(Math.random() * 3)));
+  // Teste A/B/C encerrado (06/12/2026): o A venceu (≈13,2 € por visitante contra ≈8 € do B e 7,5 € do C).
+  // Todo o tráfego fica no A, mesmo para quem tinha cookie de B/C; ?ck=B ou ?ck=C ainda abre as outras para consulta.
+  var ck = /^[ABC]$/.test(forc) ? forc : 'A';
   document.cookie = '_cfam_ck=' + ck + '; Max-Age=' + 60*86400 + '; Path=/; SameSite=Lax; Secure';
   window.CFAM_CK = ck;
   if (ck !== 'A') { q.delete('ck'); var t = q.toString(); location.replace('/checkout/' + ck.toLowerCase() + '/' + (t ? '?' + t : '') + location.hash); }
