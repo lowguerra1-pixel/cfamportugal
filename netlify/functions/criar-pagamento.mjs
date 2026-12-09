@@ -112,7 +112,7 @@ export default async (req) => {
         telefone,
         utm: String(dados.utm || "").slice(0, 450),
         lead: lead ? "1" : "",
-        ck: /^[ABC]$/.test(String(dados.ck || "")) ? String(dados.ck) : "",
+        ck: /^[ABCD]$/.test(String(dados.ck || "")) ? String(dados.ck) : "",
         ...nav,
       },
     };

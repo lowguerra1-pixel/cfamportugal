@@ -13,7 +13,7 @@ import { getStore } from "@netlify/blobs";
  * que levam a variante em metadata.ck.
  */
 
-const VARIANTES = ["A", "B", "C"];
+const VARIANTES = ["A", "B", "C", "D"];
 const diaLisboa = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Lisbon" }).format(d);
 const json = (status, body) => new Response(JSON.stringify(body, null, 2), {
   status,
