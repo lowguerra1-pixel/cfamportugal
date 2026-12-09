@@ -6,18 +6,22 @@
 <title>Baralho da Constelação Familiar — Finalizar compra</title>
 <meta name="robots" content="noindex">
 <script>
-// Teste A/B/C do checkout (só o front, sem ?oferta=): cada visitante fica sempre na mesma variante
-// (cookie _cfam_ck, 60 dias). ?ck=A|B|C força uma variante (para ver/testar). A = este ficheiro.
+// Teste do checkout (só o front, sem ?oferta=): cada visitante fica sempre na mesma variante
+// (cookie _cfam_ck, 60 dias). ?ck=A|B|C|D força uma variante (para ver/testar).
+// Teste atual: A (este ficheiro, com telemóvel) × D (este ficheiro SEM o campo de telemóvel), 50/50.
+// B e C (as páginas antigas do teste A/B/C) só abrem com ?ck=B / ?ck=C.
 (function(){
   var q = new URLSearchParams(location.search);
   if (q.get('oferta')) { window.CFAM_CK = ''; return; }
-  var m = document.cookie.match(/(?:^|; )_cfam_ck=([ABC])/), forc = (q.get('ck') || '').toUpperCase();
+  var m = document.cookie.match(/(?:^|; )_cfam_t2=([AD])/), forc = (q.get('ck') || '').toUpperCase();
   // Teste A/B/C encerrado (06/12/2026): o A venceu (≈13,2 € por visitante contra ≈8 € do B e 7,5 € do C).
-  // Todo o tráfego fica no A, mesmo para quem tinha cookie de B/C; ?ck=B ou ?ck=C ainda abre as outras para consulta.
-  var ck = /^[ABC]$/.test(forc) ? forc : 'A';
-  document.cookie = '_cfam_ck=' + ck + '; Max-Age=' + 60*86400 + '; Path=/; SameSite=Lax; Secure';
+  // Quem já foi sorteado neste teste mantém a variante; os outros são sorteados 50/50 entre A e D.
+  var ck = /^[ABCD]$/.test(forc) ? forc : m ? m[1] : (Math.random() < 0.5 ? 'A' : 'D');
+  // cookie novo (_cfam_t2) para este teste: todos são sorteados de novo, mesmo quem já tinha o A do teste anterior
+  if (ck === 'A' || ck === 'D') document.cookie = '_cfam_t2=' + ck + '; Max-Age=' + 60*86400 + '; Path=/; SameSite=Lax; Secure';
   window.CFAM_CK = ck;
-  if (ck !== 'A') { q.delete('ck'); var t = q.toString(); location.replace('/checkout/' + ck.toLowerCase() + '/' + (t ? '?' + t : '') + location.hash); }
+  document.documentElement.setAttribute('data-ck', ck);
+  if (ck === 'B' || ck === 'C') { q.delete('ck'); var t = q.toString(); location.replace('/checkout/' + ck.toLowerCase() + '/' + (t ? '?' + t : '') + location.hash); }
 })();
 </script>
 
@@ -32,6 +36,7 @@ fbq('init','1688358042399531');fbq('track','PageView');
 <style>
 :root{--roxo:#49305F;--roxo-esc:#2E1D3D;--ouro:#A6810C;--creme:#F6ECDD;--fundo:#EEF3F4;--txt:#212529;--sub:#6B7280;--borda:#E3E6EA}
 *{box-sizing:border-box}
+html[data-ck="D"] .campo-tel{display:none}
 body{margin:0;font-family:'DM Sans',system-ui,sans-serif;background:var(--fundo);color:var(--txt);font-size:15px}
 .topo{position:sticky;top:0;z-index:5;background:var(--creme)}
 .topo-in{max-width:840px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
@@ -176,8 +181,8 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
         <input type="email" id="email" placeholder="O teu melhor e-mail" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
         <label for="nome">Nome completo</label>
         <input type="text" id="nome" placeholder="O teu nome" autocomplete="name" autocapitalize="words" enterkeyhint="next" required>
-        <label for="tel">Telemóvel</label>
-        <div class="tel"><span>🇵🇹 +351</span><input type="tel" id="tel" placeholder="912 345 678" autocomplete="tel-national" inputmode="numeric" enterkeyhint="done"></div>
+        <label for="tel" class="campo-tel">Telemóvel</label>
+        <div class="tel campo-tel"><span>🇵🇹 +351</span><input type="tel" id="tel" placeholder="912 345 678" autocomplete="tel-national" inputmode="numeric" enterkeyhint="done"></div>
 
         <div class="oferta">
           <div class="preco" id="precoProd">19,00 €</div>
