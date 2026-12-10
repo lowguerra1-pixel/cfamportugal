@@ -95,6 +95,10 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
 .erro{color:#B42318;font-size:13px;margin-top:8px;min-height:18px}
 .seguro{text-align:center;color:var(--sub);font-size:12px;margin-top:10px}
 .lado .card{padding:14px}
+.mbway-promo{display:flex;gap:10px;align-items:center;background:#E9F6EF;border:1.5px solid #8CC9A8;border-radius:10px;padding:11px 14px;margin:2px 0 10px;font-size:14px;line-height:1.35;color:#14532D}
+.mbway-promo .mbw-ic{font-size:20px}
+.mbway-promo small{color:#2F6B47;font-size:12.5px}
+.resumo .l.desc{color:#15803D;font-weight:700}
 .garantir{background:var(--roxo-esc);color:#fff;border-radius:12px;padding:14px;margin-bottom:14px;text-align:center}
 .garantir img{width:100%;border-radius:8px;background:#F7F0E3}
 .garantir h4{font-family:'Cinzel',serif;font-size:13px;margin:10px 0 8px;color:#E9C46A}
@@ -167,7 +171,7 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
 </div></div>
 
 <div class="wrap">
-  <div class="bn largo" id="banner" aria-label="Baralho da Constelação Familiar, criado pela Dra. Rô"><picture><source media="(min-width:761px)" srcset="/images/checkout/banner-desk.webp" width="1680" height="520"><img src="/images/checkout/banner-mob.webp" width="1170" height="792" alt="Baralho da Constelação Familiar, criado pela Dra. Rô" fetchpriority="high"></picture><div class="preco-selo"><small>POR APENAS</small><b id="seloPreco">19 €</b></div></div>
+  <div class="bn largo" id="banner" aria-label="Baralho da Constelação Familiar, criado pela Dra. Rô"><picture><source media="(min-width:761px)" srcset="/images/checkout/banner-desk.webp" width="1680" height="520"><img src="/images/checkout/banner-mob.webp" width="1170" height="792" alt="Baralho da Constelação Familiar, criado pela Dra. Rô" fetchpriority="high"></picture><div class="preco-selo"><small>POR APENAS</small><b id="seloPreco">19,90 €</b></div></div>
 
   <div class="grid">
     <main>
@@ -185,18 +189,19 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
         <div class="tel campo-tel"><span>🇵🇹 +351</span><input type="tel" id="tel" placeholder="912 345 678" autocomplete="tel-national" inputmode="numeric" enterkeyhint="done"></div>
 
         <div class="oferta">
-          <div class="preco" id="precoProd">19,00 €</div>
+          <div class="preco" id="precoProd">19,90 €</div>
           <small>Pagamento único · Acesso vitalício</small>
         </div>
 
         <label>Forma de pagamento</label>
+        <div class="mbway-promo" id="mbwayPromo"><span class="mbw-ic">📱</span><div><b>Paga com MB WAY e poupa mais 5%</b><br><small>Pagas em segundos no telemóvel. O desconto aparece no total.</small></div></div>
         <div id="pagamento"></div>
 
         <div id="bumps"></div>
 
         <div class="resumo">
           <div id="linhas"></div>
-          <div class="l t"><span>Total</span><span id="total">19,00 €</span></div>
+          <div class="l t"><span>Total</span><span id="total">18,90 €</span></div>
         </div>
 
         <button class="btn" id="btn" type="submit">Confirmar compra</button>
@@ -240,7 +245,7 @@ const EM_OFERTA = Object.prototype.hasOwnProperty.call(OFERTAS, OFERTA);
 const E_BACK = OFERTA === 'back';               // back-redirect: igual ao front, só que a 9 €
 const MODO_UPSELL = EM_OFERTA && !E_BACK;        // só up1/dw1/dw2
 if (E_BACK) document.getElementById('seloPreco').textContent = '9 €';
-const PRINCIPAL = EM_OFERTA ? {...OFERTAS[OFERTA]} : {id:'cfam_baralho', nome:'Baralho da Constelação Familiar', valor:1900};
+const PRINCIPAL = EM_OFERTA ? {...OFERTAS[OFERTA]} : {id:'cfam_baralho', nome:'Baralho da Constelação Familiar', valor:1990};
 if (MODO_UPSELL) {
   document.getElementById('banner').style.display = 'none';
   document.getElementById('garantir').style.display = 'none';
@@ -283,10 +288,17 @@ if (!MODO_UPSELL) BUMPS.forEach(b => {
   box.appendChild(el);
 });
 function atualizar(id, on, el){ on ? sel.add(id) : sel.delete(id); el.classList.toggle('on', on); render(); }
-function total(){ return PRINCIPAL.valor + BUMPS.filter(b => sel.has(b.id)).reduce((s,b) => s + b.valor, 0); }
+// MB WAY: 5% de desconto no total (o servidor aplica o mesmo quando o pagamento é por MB WAY).
+// O MB WAY vem selecionado por defeito, por isso o total começa já com o desconto.
+let METODO = 'mb_way';
+function subtotal(){ return PRINCIPAL.valor + BUMPS.filter(b => sel.has(b.id)).reduce((s,b) => s + b.valor, 0); }
+function descontoMB(){ return METODO === 'mb_way' ? Math.round(subtotal() * 0.05) : 0; }
+function total(){ return subtotal() - descontoMB(); }
 function render(){
   const itens = [PRINCIPAL, ...BUMPS.filter(b => sel.has(b.id))];
-  $('linhas').innerHTML = itens.map(i => `<div class="l"><span>${i.nome}</span><span>${eur(i.valor)}</span></div>`).join('');
+  const d = descontoMB();
+  $('linhas').innerHTML = itens.map(i => `<div class="l"><span>${i.nome}</span><span>${eur(i.valor)}</span></div>`).join('')
+    + (d ? `<div class="l desc"><span>Desconto MB WAY (−5%)</span><span>−${eur(d)}</span></div>` : '');
   $('total').textContent = eur(total());
   if (window.elements) elements.update({amount: total()});
 }
@@ -303,7 +315,7 @@ let stripe = null;
     if (!r.ok) throw 0;
     const cfg = await r.json();
     if (cfg.produtos) {
-      if (cfg.produtos[PRINCIPAL.id]) { PRINCIPAL.valor = cfg.produtos[PRINCIPAL.id].valor; $('precoProd').textContent = eur(PRINCIPAL.valor); }
+      if (cfg.produtos[PRINCIPAL.id]) { PRINCIPAL.valor = cfg.produtos[PRINCIPAL.id].valor; $('precoProd').textContent = eur(PRINCIPAL.valor); $('seloPreco').textContent = eur(PRINCIPAL.valor).replace(',00 €', ' €'); }
       BUMPS.forEach(b => { if (cfg.produtos[b.id]) b.valor = cfg.produtos[b.id].valor; });
       render();
     }
@@ -330,6 +342,8 @@ let stripe = null;
     $('tel').addEventListener('input', copiarTel);
     $('tel').addEventListener('change', copiarTel);
     pagEl.on('ready', copiarTel);
+    // método escolhido → desconto MB WAY no total (e no valor que o Stripe mostra)
+    pagEl.on('change', ev => { const m = ev && ev.value && ev.value.type; if (m && m !== METODO) { METODO = m; render(); } });
   } catch (e) {
     $('pagamento').innerHTML = '<div class="demo"><div class="mt"><div>📱 MB WAY</div><div>💳 Cartão</div><div>🏧 Multibanco</div></div>Pré-visualização: aqui aparece o formulário de pagamento seguro do Stripe.</div>';
   }
@@ -371,7 +385,7 @@ function capturarLead(){
   leadFila = leadFila.then(async () => {
     try {
       const r = await fetch('/api/pagamento', {method: 'POST', headers: {'Content-Type': 'application/json'}, keepalive: true,
-        body: JSON.stringify({...NAV, ck: window.CFAM_CK || '', lead: true, pi: leadPI || undefined, email, nome, telefone: tel ? '+351' + tel : '', bumps: [...sel], oferta: E_BACK ? 'back' : undefined, utm: location.search.slice(1)})});
+        body: JSON.stringify({...NAV, ck: window.CFAM_CK || '', metodo: METODO, lead: true, pi: leadPI || undefined, email, nome, telefone: tel ? '+351' + tel : '', bumps: [...sel], oferta: E_BACK ? 'back' : undefined, utm: location.search.slice(1)})});
       const d = await r.json();
       if (r.ok && d.pi) leadPI = d.pi;
     } catch (e) {}
@@ -396,7 +410,7 @@ $('form').addEventListener('submit', async e => {
     await leadFila.catch(() => {}); // espera a captura em curso, para reaproveitar o mesmo pagamento
     tentouPagar = true; const piLead = leadPI; leadPI = null; // o lead passa a ser o pagamento desta tentativa
     const r = await fetch('/api/pagamento', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({...NAV, ck: window.CFAM_CK || '', pi: piLead || undefined, email, nome, telefone: tel ? '+351' + tel : '', bumps: MODO_UPSELL ? [] : [...sel], oferta: EM_OFERTA ? OFERTA : undefined, utm: location.search.slice(1)})});
+      body: JSON.stringify({...NAV, ck: window.CFAM_CK || '', metodo: METODO, pi: piLead || undefined, email, nome, telefone: tel ? '+351' + tel : '', bumps: MODO_UPSELL ? [] : [...sel], oferta: EM_OFERTA ? OFERTA : undefined, utm: location.search.slice(1)})});
     const d = await r.json();
     if (!r.ok) throw new Error(d.erro);
     // guarda os dados para o próximo checkout (upsell/downsell)

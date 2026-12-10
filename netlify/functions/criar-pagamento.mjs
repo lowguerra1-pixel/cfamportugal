@@ -91,7 +91,11 @@ export default async (req) => {
   try {
     const tabela = await precos();
     const itens = [principal, ...bumps];
-    const total = itens.reduce((s, id) => s + tabela[id].valor, 0);
+    const subtotal = itens.reduce((s, id) => s + tabela[id].valor, 0);
+    // MB WAY: 5% de desconto no total (o checkout mostra o mesmo valor quando o MB WAY está escolhido)
+    const mbway = String(dados.metodo || "") === "mb_way";
+    const desconto = mbway ? Math.round(subtotal * 0.05) : 0;
+    const total = subtotal - desconto;
 
     const existentes = await stripe.customers.list({ email, limit: 1 });
     const cliente = existentes.data[0]
@@ -102,7 +106,7 @@ export default async (req) => {
       amount: total,
       customer: cliente.id,
       receipt_email: email,
-      description: itens.map((id) => tabela[id].nome).join(" + "),
+      description: itens.map((id) => tabela[id].nome).join(" + ") + (desconto ? " (−5% MB WAY)" : ""),
       metadata: {
         funil: "CFAM",
         etapa: oferta ? ETAPAS[oferta] : "principal",
@@ -113,6 +117,8 @@ export default async (req) => {
         utm: String(dados.utm || "").slice(0, 450),
         lead: lead ? "1" : "",
         ck: /^[ABCD]$/.test(String(dados.ck || "")) ? String(dados.ck) : "",
+        metodo: mbway ? "mb_way" : String(dados.metodo || "").slice(0, 20),
+        desconto_mbway: desconto ? String(desconto) : "",
         ...nav,
       },
     };
