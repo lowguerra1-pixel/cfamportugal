@@ -8,15 +8,16 @@
 <script>
 // Teste do checkout (só o front, sem ?oferta=): cada visitante fica sempre na mesma variante
 // (cookie _cfam_ck, 60 dias). ?ck=A|B|C|D força uma variante (para ver/testar).
-// Teste atual: A (este ficheiro, com telemóvel) × D (este ficheiro SEM o campo de telemóvel), 50/50.
+// Variante atual: D (este ficheiro SEM o campo de telemóvel), para 100% dos visitantes. A = mesmo ficheiro com telemóvel.
 // B e C (as páginas antigas do teste A/B/C) só abrem com ?ck=B / ?ck=C.
 (function(){
   var q = new URLSearchParams(location.search);
   if (q.get('oferta')) { window.CFAM_CK = ''; return; }
-  var m = document.cookie.match(/(?:^|; )_cfam_t2=([AD])/), forc = (q.get('ck') || '').toUpperCase();
+  var forc = (q.get('ck') || '').toUpperCase();
   // Teste A/B/C encerrado (06/12/2026): o A venceu (≈13,2 € por visitante contra ≈8 € do B e 7,5 € do C).
-  // Quem já foi sorteado neste teste mantém a variante; os outros são sorteados 50/50 entre A e D.
-  var ck = /^[ABCD]$/.test(forc) ? forc : m ? m[1] : (Math.random() < 0.5 ? 'A' : 'D');
+  // Teste A × D encerrado (13/12/2026): o D (sem telemóvel) venceu — 10–13/12: 8,52 € por visitante contra 6,29 € do A.
+  // Agora todos veem o D, mesmo quem tinha sido sorteado para o A. ?ck=A ainda mostra o A (para ver/testar).
+  var ck = /^[ABCD]$/.test(forc) ? forc : 'D';
   // cookie novo (_cfam_t2) para este teste: todos são sorteados de novo, mesmo quem já tinha o A do teste anterior
   if (ck === 'A' || ck === 'D') document.cookie = '_cfam_t2=' + ck + '; Max-Age=' + 60*86400 + '; Path=/; SameSite=Lax; Secure';
   window.CFAM_CK = ck;
