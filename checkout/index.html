@@ -94,6 +94,14 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
 .btn{width:100%;height:54px;border:0;border-radius:8px;background:var(--roxo);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px}
 .btn:disabled{opacity:.6;cursor:wait}
 .erro{color:#B42318;font-size:13px;margin-top:8px;min-height:18px}
+/* MB WAY: instruções enquanto espera a aprovação na app, e ajuda se falhar */
+.mbw-espera{display:none;margin-top:14px;padding:14px 16px;border-radius:10px;background:#E8F5EC;border:1px solid #9FD3B0;color:#14532D;font-size:15px;line-height:1.45;text-align:center}
+.mbw-espera.on{display:block}
+.mbw-espera b{font-size:17px}
+.mbw-espera .rel{font-size:26px;font-weight:700;letter-spacing:1px;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.mbw-ajuda{display:none;margin-top:10px;padding:12px 14px;border-radius:10px;background:#FFF4E5;border:1px solid #F5C27A;color:#5B3A06;font-size:14px;line-height:1.45}
+.mbw-ajuda.on{display:block}
+.mbw-ajuda button{display:block;width:100%;margin-top:8px;padding:10px;border-radius:8px;border:1px solid #C9B6DA;background:#fff;color:var(--roxo);font:inherit;font-weight:700;cursor:pointer}
 .seguro{text-align:center;color:var(--sub);font-size:12px;margin-top:10px}
 .lado .card{padding:14px}
 .mbway-promo{display:flex;gap:10px;align-items:center;background:#E9F6EF;border:1.5px solid #8CC9A8;border-radius:10px;padding:11px 14px;margin:2px 0 10px;font-size:14px;line-height:1.35;color:#14532D}
@@ -207,6 +215,8 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
 
         <button class="btn" id="btn" type="submit">Confirmar compra</button>
         <div class="erro" id="erro" role="alert"></div>
+        <div class="mbw-espera" id="mbwEspera" aria-live="polite"><b>📱 Abre agora a app MB WAY</b><br>e aprova o pagamento de <span id="mbwValor"></span>.<div class="rel" id="mbwRel">4:00</div><small>Não feches esta página: ela confirma sozinha assim que aprovares.</small></div>
+        <div class="mbw-ajuda" id="mbwAjuda" role="alert"><span id="mbwMsg"></span><button type="button" id="mbwOutro">Pagar com cartão ou Multibanco</button></div>
         <div class="seguro">🔒 Compra segura · Pagamento processado pelo Stripe</div>
       </form>
     </main>
@@ -276,7 +286,14 @@ const $ = id => document.getElementById(id);
 // query de retorno sem o id do pagamento anterior (no upsell a URL traz o da compra do front)
 function queryRetorno(){ const q = new URLSearchParams(location.search); ['payment_intent','payment_intent_client_secret','redirect_status'].forEach(k => q.delete(k)); const t = q.toString(); return t ? '?' + t : ''; }
 $('precoProd').textContent = eur(PRINCIPAL.valor);
-if (window.fbq) fbq('track', 'InitiateCheckout', {value: PRINCIPAL.valor/100, currency: 'EUR', content_name: PRINCIPAL.nome, checkout_variant: window.CFAM_CK || 'A'});
+// InitiateCheckout só no checkout do front e do back-redirect (no upsell/downsell quem abre já comprou),
+// e uma vez por sessão (recarregar a página ou voltar do MB WAY não conta outro início).
+(function(){
+  if (MODO_UPSELL || !window.fbq) return;
+  const chave = 'cfam_ic_' + (E_BACK ? 'back' : 'front');
+  try { if (sessionStorage.getItem(chave)) return; sessionStorage.setItem(chave, '1'); } catch (e) {}
+  fbq('track', 'InitiateCheckout', {value: PRINCIPAL.valor/100, currency: 'EUR', content_name: PRINCIPAL.nome, checkout_variant: window.CFAM_CK || 'A'});
+})();
 
 const box = $('bumps');
 if (!MODO_UPSELL) BUMPS.forEach(b => {
@@ -344,7 +361,9 @@ let stripe = null;
     $('tel').addEventListener('change', copiarTel);
     pagEl.on('ready', copiarTel);
     // método escolhido → desconto MB WAY no total (e no valor que o Stripe mostra)
-    pagEl.on('change', ev => { const m = ev && ev.value && ev.value.type; if (m && m !== METODO) { METODO = m; render(); } });
+    pagEl.on('change', ev => { const m = ev && ev.value && ev.value.type; if (m && m !== METODO) { METODO = m; render();
+      // trocou de método depois de uma falha no MB WAY: o botão volta ao normal
+      if (m !== 'mb_way') { $('mbwAjuda').classList.remove('on'); if (!$('btn').disabled) $('btn').textContent = 'Confirmar compra'; } } });
   } catch (e) {
     $('pagamento').innerHTML = '<div class="demo"><div class="mt"><div>📱 MB WAY</div><div>💳 Cartão</div><div>🏧 Multibanco</div></div>Pré-visualização: aqui aparece o formulário de pagamento seguro do Stripe.</div>';
   }
@@ -396,9 +415,33 @@ function capturarLead(){
 ['email', 'nome', 'tel'].forEach(id => $(id).addEventListener('change', capturarLead));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') capturarLead(); });
 
+// MB WAY: enquanto o Stripe espera a aprovação na app (até 4 min), mostra o que fazer e o tempo que falta.
+let mbwTimer = null;
+function mbwEsperaMostrar(on){
+  clearInterval(mbwTimer);
+  $('mbwEspera').classList.toggle('on', on);
+  if (!on) return;
+  $('mbwValor').textContent = eur(total());
+  const fimMb = Date.now() + 4*60*1000;
+  const tick = () => { const r = Math.max(0, fimMb - Date.now()); $('mbwRel').textContent = Math.floor(r/60000) + ':' + String(Math.floor(r/1000)%60).padStart(2,'0'); };
+  tick(); mbwTimer = setInterval(tick, 1000);
+}
+// Se o MB WAY falhar: explica o motivo em português simples e mostra as saídas (tentar outra vez ou outro método).
+function mbwFalhou(err){
+  const c = (err && (err.code || '')) + ' ' + (err && (err.decline_code || ''));
+  let msg = 'O pagamento por MB WAY não foi concluído.';
+  if (/expired/.test(c)) msg = 'O pedido no MB WAY expirou antes de ser aprovado (há 4 minutos para aprovar na app).';
+  else if (/customer_decline/.test(c)) msg = 'O pagamento foi recusado na app MB WAY.';
+  else if (/provider_decline|not_available/.test(c)) msg = 'O MB WAY não aceitou o pagamento. Confirma que o número tem MB WAY ativo e que não passaste o limite diário.';
+  $('mbwMsg').innerHTML = msg + '<br><b>Carrega em «Tentar outra vez» e aprova na app</b>, ou paga com cartão ou Multibanco.';
+  $('mbwAjuda').classList.add('on');
+}
+$('mbwOutro').addEventListener('click', () => { $('mbwAjuda').classList.remove('on'); $('pagamento').scrollIntoView({behavior: 'smooth', block: 'center'}); });
+
 $('form').addEventListener('submit', async e => {
   e.preventDefault();
   $('erro').textContent = '';
+  $('mbwAjuda').classList.remove('on');
   const email = $('email').value.trim(), nome = $('nome').value.trim(), tel = telNove($('tel').value);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('erro').textContent = 'Indica um e-mail válido.'; $('email').focus(); return; }
   if (nome.length < 2) { $('erro').textContent = 'Indica o teu nome.'; $('nome').focus(); return; }
@@ -416,6 +459,7 @@ $('form').addEventListener('submit', async e => {
     if (!r.ok) throw new Error(d.erro);
     // guarda os dados para o próximo checkout (upsell/downsell)
     try { localStorage.setItem('cfam_comprador', JSON.stringify({email, nome, tel})); } catch (e) {}
+    if (METODO === 'mb_way') { mbwEsperaMostrar(true); btn.textContent = 'À espera da aprovação no MB WAY…'; }
     const {error} = await stripe.confirmPayment({
       elements, clientSecret: d.clientSecret,
       confirmParams: {return_url: location.origin + (MODO_UPSELL ? '/obrigado/' : DEPOIS_DO_FRONT) + queryRetorno(),
@@ -423,8 +467,11 @@ $('form').addEventListener('submit', async e => {
     });
     if (error) throw error;
   } catch (err) {
-    $('erro').textContent = err.message || 'Não foi possível concluir o pagamento. Tenta novamente.';
+    const eraMbway = METODO === 'mb_way' && $('mbwEspera').classList.contains('on');
+    mbwEsperaMostrar(false);
     btn.disabled = false; btn.textContent = 'Confirmar compra';
+    if (eraMbway) { mbwFalhou(err); btn.textContent = 'Tentar outra vez'; return; }
+    $('erro').textContent = err.message || 'Não foi possível concluir o pagamento. Tenta novamente.';
   }
 });
 </script>
