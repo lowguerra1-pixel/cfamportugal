@@ -85,13 +85,13 @@
         stripe = Stripe(c.publishableKey, {locale: 'pt'});
         window.elements = stripe.elements({
           mode: 'payment', amount: total(), currency: 'eur',
-          paymentMethodTypes: ['card', 'mb_way', 'multibanco'],
+          paymentMethodTypes: ['card', 'mb_way', 'multibanco', 'paypal'],
           fonts: [{cssSrc: 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap'}],
           appearance: {theme: 'stripe', variables: {colorPrimary: '#49305F', fontFamily: 'DM Sans, sans-serif', borderRadius: '8px', colorText: '#212529'}}
         });
         const pagEl = window.elements.create('payment', {
           layout: {type: 'accordion', defaultCollapsed: false, radios: true, spacedAccordionItems: false, visibleAccordionItemsCount: 0},
-          paymentMethodOrder: ['mb_way', 'apple_pay', 'google_pay', 'card', 'multibanco'],
+          paymentMethodOrder: ['mb_way', 'apple_pay', 'google_pay', 'paypal', 'card', 'multibanco'],
           wallets: {applePay: 'auto', googlePay: 'auto'}
         });
         pagEl.mount('#pagamento');
