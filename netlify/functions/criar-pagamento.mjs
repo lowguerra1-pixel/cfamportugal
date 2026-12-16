@@ -1,5 +1,8 @@
 import Stripe from "stripe";
 
+// Métodos de pagamento do checkout (Apple Pay e Google Pay vêm pelo "card"). Têm de bater com o checkout/index.html.
+const METODOS = ["card", "mb_way", "multibanco", "paypal"];
+
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 const PRINCIPAL = "cfam_baralho";
@@ -132,7 +135,7 @@ export default async (req) => {
         const valido = ant.metadata?.funil === "CFAM" && ant.metadata?.lead === "1" &&
           ant.status === "requires_payment_method" && !ant.last_payment_error &&
           Date.now() / 1000 - ant.created < 24 * 3600;
-        if (valido) pi = await stripe.paymentIntents.update(ant.id, campos);
+        if (valido) pi = await stripe.paymentIntents.update(ant.id, { ...campos, payment_method_types: METODOS });
       } catch (e) { pi = null; }
     }
     if (!pi) {
@@ -140,7 +143,7 @@ export default async (req) => {
         ...campos,
         currency: "eur",
         // mesmos métodos do checkout (Apple Pay / Google Pay vêm pelo "card")
-        payment_method_types: ["card", "mb_way", "multibanco"],
+        payment_method_types: METODOS,
       });
     }
 
