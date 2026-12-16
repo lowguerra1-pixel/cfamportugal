@@ -141,8 +141,6 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
   .selo{right:6px;bottom:6px;padding:3px 9px;border-width:1.5px}
   .selo small{font-size:8px}
   .selo b{font-size:18px}
-  .prod{display:none} /* repetia o banner */
-  body.em-oferta .prod{display:flex} /* nas ofertas o banner some, então o nome do produto volta */
   .card{padding:16px 14px;margin-bottom:12px}
   label{margin:12px 0 5px}
   .oferta{margin-top:16px;padding-top:12px}
@@ -180,7 +178,6 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
 </div></div>
 
 <div class="wrap">
-  <div class="bn largo" id="banner" aria-label="Baralho da Constelação Familiar, criado pela Dra. Rô"><picture><source media="(min-width:761px)" srcset="/images/checkout/banner-desk.webp" width="1680" height="520"><img src="/images/checkout/banner-mob.webp" width="1170" height="792" alt="Baralho da Constelação Familiar, criado pela Dra. Rô" fetchpriority="high"></picture><div class="preco-selo"><small>POR APENAS</small><b id="seloPreco">19,90 €</b></div></div>
 
   <div class="grid">
     <main>
@@ -255,10 +252,8 @@ const OFERTA = new URLSearchParams(location.search).get('oferta');
 const EM_OFERTA = Object.prototype.hasOwnProperty.call(OFERTAS, OFERTA);
 const E_BACK = OFERTA === 'back';               // back-redirect: igual ao front, só que a 9 €
 const MODO_UPSELL = EM_OFERTA && !E_BACK;        // só up1/dw1/dw2
-if (E_BACK) document.getElementById('seloPreco').textContent = '9 €';
 const PRINCIPAL = EM_OFERTA ? {...OFERTAS[OFERTA]} : {id:'cfam_baralho', nome:'Baralho da Constelação Familiar', valor:1990};
 if (MODO_UPSELL) {
-  document.getElementById('banner').style.display = 'none';
   document.getElementById('garantir').style.display = 'none';
   document.getElementById('bumps').style.display = 'none';
   document.getElementById('nomeProd').textContent = PRINCIPAL.nome;
@@ -333,7 +328,7 @@ let stripe = null;
     if (!r.ok) throw 0;
     const cfg = await r.json();
     if (cfg.produtos) {
-      if (cfg.produtos[PRINCIPAL.id]) { PRINCIPAL.valor = cfg.produtos[PRINCIPAL.id].valor; $('precoProd').textContent = eur(PRINCIPAL.valor); $('seloPreco').textContent = eur(PRINCIPAL.valor).replace(',00 €', ' €'); }
+      if (cfg.produtos[PRINCIPAL.id]) { PRINCIPAL.valor = cfg.produtos[PRINCIPAL.id].valor; $('precoProd').textContent = eur(PRINCIPAL.valor); }
       BUMPS.forEach(b => { if (cfg.produtos[b.id]) b.valor = cfg.produtos[b.id].valor; });
       render();
     }
