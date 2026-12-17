@@ -10,6 +10,34 @@ const BUMPS = ["cfam_bump_empresarial", "cfam_bump_kitclinico", "cfam_bump_genog
 const OFERTAS = { up1: "cfam_up1", dw1: "cfam_dw1", dw2: "cfam_dw2", back: "cfam_baralho_back" };
 const ETAPAS = { up1: "upsell1", dw1: "downsell1", dw2: "downsell2", back: "backredirect" };
 
+// Teste de ticket (9 € / 12 € / 19,90 €): o front e o back-redirect usam preços próprios no Stripe
+// (lookup_key cfam_baralho_t9, cfam_baralho_back_t9, ...). Os produtos são os mesmos, por isso o app libera o acesso igual.
+// "19" (ou nada) = preço normal do produto (19,90 € / back 9 €).
+const TICKETS = ["9", "12", "19"];
+const ticketDe = (v) => (TICKETS.includes(String(v)) ? String(v) : "19");
+let cacheTicket = null;
+async function precosTicket(t) {
+  if (t === "19") return {};
+  if (!cacheTicket) {
+    const chaves = ["9", "12"].flatMap((x) => [`${PRINCIPAL}_t${x}`, `${OFERTAS.back}_t${x}`]);
+    const lista = await stripe.prices.list({ lookup_keys: chaves, active: true, limit: 10 });
+    cacheTicket = Object.fromEntries(lista.data.map((p) => [p.lookup_key, p.unit_amount]));
+  }
+  const out = {};
+  for (const id of [PRINCIPAL, OFERTAS.back]) {
+    const v = cacheTicket[`${id}_t${t}`];
+    if (Number.isInteger(v)) out[id] = v;
+  }
+  return out;
+}
+async function precosComTicket(t) {
+  const base = await precos();
+  const extra = await precosTicket(t);
+  const out = { ...base };
+  for (const [id, valor] of Object.entries(extra)) out[id] = { ...base[id], valor };
+  return out;
+}
+
 let cachePrecos = null;
 async function precos() {
   if (cachePrecos) return cachePrecos;
@@ -63,7 +91,8 @@ function cookiesPrimeiraParte(nav) {
 export default async (req) => {
   if (req.method === "GET") {
     try {
-      return json(200, { publishableKey: process.env.STRIPE_PUBLISHABLE_KEY, produtos: await precos() });
+      const t = ticketDe(new URL(req.url).searchParams.get("t"));
+      return json(200, { publishableKey: process.env.STRIPE_PUBLISHABLE_KEY, ticket: t, produtos: await precosComTicket(t) });
     } catch (e) {
       return json(500, { erro: "Não foi possível carregar os produtos." });
     }
@@ -92,7 +121,8 @@ export default async (req) => {
   const nav = navegador(req, dados);
 
   try {
-    const tabela = await precos();
+    const ticket = ticketDe(dados.t);
+    const tabela = await precosComTicket(ticket);
     const itens = [principal, ...bumps];
     const subtotal = itens.reduce((s, id) => s + tabela[id].valor, 0);
     // MB WAY: 5% de desconto no total (o checkout mostra o mesmo valor quando o MB WAY está escolhido)
@@ -112,6 +142,7 @@ export default async (req) => {
       description: itens.map((id) => tabela[id].nome).join(" + ") + (desconto ? " (−5% MB WAY)" : ""),
       metadata: {
         funil: "CFAM",
+        ticket: ticket === "19" ? "" : `t${ticket}`,
         etapa: oferta ? ETAPAS[oferta] : "principal",
         produtos: itens.join(","),
         email,

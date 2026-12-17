@@ -239,6 +239,7 @@ input:focus{outline:2px solid #C7B7D6;border-color:var(--roxo)}
   </div>
 </div>
 
+<script src="/js/ticket.js"></script>
 <script>
 // Para onde vai quem compra o front. Quando /up estiver pronto, troca para '/up/'.
 const DEPOIS_DO_FRONT = '/up/';
@@ -250,9 +251,11 @@ const OFERTAS = {
 };
 const OFERTA = new URLSearchParams(location.search).get('oferta');
 const EM_OFERTA = Object.prototype.hasOwnProperty.call(OFERTAS, OFERTA);
-const E_BACK = OFERTA === 'back';               // back-redirect: igual ao front, só que a 9 €
+const E_BACK = OFERTA === 'back';               // back-redirect: igual ao front, mais barato (9 / 7 / 5 € conforme o ticket)
 const MODO_UPSELL = EM_OFERTA && !E_BACK;        // só up1/dw1/dw2
-const PRINCIPAL = EM_OFERTA ? {...OFERTAS[OFERTA]} : {id:'cfam_baralho', nome:'Baralho da Constelação Familiar', valor:1990};
+const TICKET = window.CFAM_TICKET || {t:'19', front:1990, back:900};   // teste de ticket (js/ticket.js)
+OFERTAS.back.valor = TICKET.back;
+const PRINCIPAL = EM_OFERTA ? {...OFERTAS[OFERTA]} : {id:'cfam_baralho', nome:'Baralho da Constelação Familiar', valor:TICKET.front};
 if (MODO_UPSELL) {
   document.getElementById('garantir').style.display = 'none';
   document.getElementById('bumps').style.display = 'none';
@@ -324,7 +327,7 @@ setInterval(() => { let r = Math.max(0, fim - Date.now()); if (!r) fim = Date.no
 let stripe = null;
 (async () => {
   try {
-    const r = await fetch('/api/pagamento');
+    const r = await fetch('/api/pagamento?t=' + TICKET.t);
     if (!r.ok) throw 0;
     const cfg = await r.json();
     if (cfg.produtos) {
@@ -400,7 +403,7 @@ function capturarLead(){
   leadFila = leadFila.then(async () => {
     try {
       const r = await fetch('/api/pagamento', {method: 'POST', headers: {'Content-Type': 'application/json'}, keepalive: true,
-        body: JSON.stringify({...NAV, ck: window.CFAM_CK || '', metodo: METODO, lead: true, pi: leadPI || undefined, email, nome, telefone: tel ? '+351' + tel : '', bumps: [...sel], oferta: E_BACK ? 'back' : undefined, utm: location.search.slice(1)})});
+        body: JSON.stringify({...NAV, t: TICKET.t, ck: window.CFAM_CK || '', metodo: METODO, lead: true, pi: leadPI || undefined, email, nome, telefone: tel ? '+351' + tel : '', bumps: [...sel], oferta: E_BACK ? 'back' : undefined, utm: location.search.slice(1)})});
       const d = await r.json();
       if (r.ok && d.pi) leadPI = d.pi;
     } catch (e) {}
@@ -449,7 +452,7 @@ $('form').addEventListener('submit', async e => {
     await leadFila.catch(() => {}); // espera a captura em curso, para reaproveitar o mesmo pagamento
     tentouPagar = true; const piLead = leadPI; leadPI = null; // o lead passa a ser o pagamento desta tentativa
     const r = await fetch('/api/pagamento', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({...NAV, ck: window.CFAM_CK || '', metodo: METODO, pi: piLead || undefined, email, nome, telefone: tel ? '+351' + tel : '', bumps: MODO_UPSELL ? [] : [...sel], oferta: EM_OFERTA ? OFERTA : undefined, utm: location.search.slice(1)})});
+      body: JSON.stringify({...NAV, t: TICKET.t, ck: window.CFAM_CK || '', metodo: METODO, pi: piLead || undefined, email, nome, telefone: tel ? '+351' + tel : '', bumps: MODO_UPSELL ? [] : [...sel], oferta: EM_OFERTA ? OFERTA : undefined, utm: location.search.slice(1)})});
     const d = await r.json();
     if (!r.ok) throw new Error(d.erro);
     // guarda os dados para o próximo checkout (upsell/downsell)
