@@ -1,7 +1,7 @@
 import Stripe from "stripe";
 
 // Métodos de pagamento do checkout (Apple Pay e Google Pay vêm pelo "card"). Têm de bater com o checkout/index.html.
-const METODOS = ["card", "mb_way", "multibanco", "paypal"];
+const METODOS = ["card", "mb_way", "paypal"]; // 20/12: Multibanco removido (≈50% das referências expiravam)
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
