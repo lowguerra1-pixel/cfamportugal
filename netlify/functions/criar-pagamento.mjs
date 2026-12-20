@@ -10,17 +10,17 @@ const BUMPS = ["cfam_bump_empresarial", "cfam_bump_kitclinico", "cfam_bump_genog
 const OFERTAS = { up1: "cfam_up1", dw1: "cfam_dw1", dw2: "cfam_dw2", back: "cfam_baralho_back" };
 const ETAPAS = { up1: "upsell1", dw1: "downsell1", dw2: "downsell2", back: "backredirect" };
 
-// Teste de ticket (9 € / 12 € / 19,90 €): o front e o back-redirect usam preços próprios no Stripe
+// Teste de ticket (7 € / 9 € / 10 € / 12 € / 19,90 €): o front e o back-redirect usam preços próprios no Stripe
 // (lookup_key cfam_baralho_t9, cfam_baralho_back_t9, ...). Os produtos são os mesmos, por isso o app libera o acesso igual.
 // "19" (ou nada) = preço normal do produto (19,90 € / back 9 €).
-const TICKETS = ["9", "12", "19"];
+const TICKETS = ["7", "9", "10", "12", "19"];
 const ticketDe = (v) => (TICKETS.includes(String(v)) ? String(v) : "19");
 let cacheTicket = null;
 async function precosTicket(t) {
   if (t === "19") return {};
   if (!cacheTicket) {
-    const chaves = ["9", "12"].flatMap((x) => [`${PRINCIPAL}_t${x}`, `${OFERTAS.back}_t${x}`]);
-    const lista = await stripe.prices.list({ lookup_keys: chaves, active: true, limit: 10 });
+    const chaves = ["7", "9", "10", "12"].flatMap((x) => [`${PRINCIPAL}_t${x}`, `${OFERTAS.back}_t${x}`]);
+    const lista = await stripe.prices.list({ lookup_keys: chaves, active: true, limit: 20 });
     cacheTicket = Object.fromEntries(lista.data.map((p) => [p.lookup_key, p.unit_amount]));
   }
   const out = {};
