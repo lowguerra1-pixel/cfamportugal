@@ -92,7 +92,7 @@
         const pagEl = window.elements.create('payment', {
           layout: {type: 'accordion', defaultCollapsed: false, radios: true, spacedAccordionItems: false, visibleAccordionItemsCount: 0},
           paymentMethodOrder: ['mb_way', 'apple_pay', 'google_pay', 'paypal', 'card', 'multibanco'],
-          wallets: {applePay: 'auto', googlePay: 'auto'}
+          wallets: {applePay: 'auto', googlePay: 'auto', link: 'never'} // sem Stripe Link: quem tem conta Link via o cartão salvo e o MB WAY ficava escondido
         });
         pagEl.mount('#pagamento');
         if ($('tel')) {

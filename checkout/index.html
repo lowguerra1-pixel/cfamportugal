@@ -348,7 +348,7 @@ let stripe = null;
       layout: {type: 'accordion', defaultCollapsed: false, radios: true, spacedAccordionItems: false, visibleAccordionItemsCount: 0},
       // MB WAY primeiro e já aberto (o campo dele é só o telemóvel, não esconde as outras opções)
       paymentMethodOrder: ['mb_way', 'apple_pay', 'google_pay', 'paypal', 'card', 'multibanco'],
-      wallets: {applePay: 'auto', googlePay: 'auto'}
+      wallets: {applePay: 'auto', googlePay: 'auto', link: 'never'} // sem Stripe Link: quem tem conta Link via o cartão salvo e o MB WAY ficava escondido
     });
     pagEl.mount('#pagamento');
     // copia o telemóvel do nosso formulário para o campo do MB WAY (a pessoa não precisa de escrever duas vezes)
