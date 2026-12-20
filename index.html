@@ -220,6 +220,24 @@ h2 .dest{color:var(--vinho)}
 .pe2 b{display:block;color:var(--indigo)}
 .pe2 span{font-size:15px;color:var(--sub)}
 
+/* ---------- na televisão e na Netflix ---------- */
+.media-sec{background:#fff}
+.media{display:grid;gap:16px;max-width:680px;margin:0 auto}
+@media(min-width:700px){.media{grid-template-columns:1fr 1fr}}
+.media-card{background:#fff;border:1px solid var(--linha);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(34,25,52,.08);display:flex;flex-direction:column}
+.media-tag{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--vinho);padding:12px 16px 10px}
+.media-card img{width:100%;aspect-ratio:1632/918;object-fit:cover;background:#2b2b2b}
+.media-card .txt{padding:14px 16px 18px}
+.media-card blockquote{font-family:'Montserrat',sans-serif;font-weight:800;font-size:17px;line-height:1.32;color:var(--indigo)}
+.media-card cite{display:block;margin-top:8px;font-style:normal;color:var(--sub);font-size:14px}
+.media-card p{color:#3b3146;font-size:15.5px}
+.serie{aspect-ratio:1632/918;display:grid;place-content:center;text-align:center;padding:18px;color:#fff;background:radial-gradient(90% 120% at 50% 0%,#5a1620 0%,#1c0a0e 55%,#0b0b0f 100%)}
+.serie small{font-size:11px;letter-spacing:.3em;font-weight:700;opacity:.75}
+.serie b{display:block;font-family:'Montserrat',sans-serif;font-weight:900;font-size:clamp(26px,8vw,34px);letter-spacing:.04em;text-transform:uppercase;line-height:1.05;margin:6px 0 10px}
+.serie i{display:block;width:46px;height:3px;background:#e50914;margin:0 auto;border-radius:2px}
+.media-card .media-gancho{margin-top:10px;font-weight:700;color:var(--vinho)}
+.media-fecho{text-align:center;max-width:560px;margin:22px auto 0;font-size:17px;color:var(--indigo);font-weight:600}
+
 footer{background:var(--indigo);color:#bfb3cc;text-align:center;font-size:12.5px;padding:22px 18px;letter-spacing:.03em}
 </style>
 </head>
@@ -267,6 +285,33 @@ footer{background:var(--indigo);color:#bfb3cc;text-align:center;font-size:12.5px
       <li>Fechas cada movimento com a frase de honra certa (“eu vejo-te, eu honro, e sigo”).</li>
       <li>Serve para o teu autoconhecimento OU para conduzir sessões (se fazes atendimentos).</li>
     </ul>
+  </div>
+</section>
+
+<!-- ============ NA TELEVISÃO E NA NETFLIX ============ -->
+<section class="media-sec">
+  <div class="wrap">
+    <h2>A constelação familiar já chegou à <span class="dest">televisão portuguesa e à Netflix</span></h2>
+    <p class="lead">Não é moda nem novidade: é um método com décadas, de que hoje se fala em todo o lado.</p>
+    <div class="media">
+      <article class="media-card">
+        <div class="media-tag">📺 Na televisão portuguesa · SIC</div>
+        <img src="images/v2/sic-constelacoes-720.webp" srcset="images/v2/sic-constelacoes-720.webp 720w, images/v2/sic-constelacoes-1200.webp 1200w" sizes="(max-width: 700px) 92vw, 330px" width="720" height="405" loading="lazy" decoding="async" alt="Entrevista sobre constelações familiares na SIC, com bonecos de constelação em cima da mesa">
+        <div class="txt">
+          <blockquote>“O objetivo é identificar traumas de origem familiar e quebrar esses ciclos.”</blockquote>
+          <cite>— Joana Fialho, em entrevista na SIC</cite>
+        </div>
+      </article>
+      <article class="media-card">
+        <div class="media-tag">🎬 Na Netflix</div>
+        <div class="serie" aria-hidden="true"><small>SÉRIE</small><b>Uma Nova<br>Mulher</b><i></i></div>
+        <div class="txt">
+          <p>Na série <b>Uma Nova Mulher</b>, três amigas começam a fazer constelações familiares e a perceber o que se repetia nas suas famílias.</p>
+          <p class="media-gancho">Viste a série? Com o baralho, fazes isto em casa — sem grupo e sem representantes.</p>
+        </div>
+      </article>
+    </div>
+    <p class="media-fecho">É neste método, desenvolvido por Bert Hellinger, que o baralho se baseia.</p>
   </div>
 </section>
 
@@ -529,6 +574,12 @@ footer{background:var(--indigo);color:#bfb3cc;text-align:center;font-size:12.5px
       <details><summary>Tenho medo de mexer nisto e piorar. É seguro?</summary><p>Conduzes ao teu ritmo, sem reviver nada à força. O foco é ver e honrar — o manual mostra como fechar cada tiragem com uma frase de paz.</p></details>
       <details><summary>Serve para mim se eu for terapeuta/consteladora?</summary><p>Serve. Tem um Protocolo para o Terapeuta que mostra como usar em sessão individual e online.</p></details>
       <details><summary>As 250 cartas fazem mesmo diferença?</summary><p>Sim. Mais cartas = mapa mais fino. Mapeias padrões específicos que baralhos de 40–60 cartas não alcançam.</p></details>
+      <details><summary>Isto tem base científica?</summary><p>As constelações familiares não são um tratamento nem uma terapia científica, e não prometemos curar nada. O baralho é uma ferramenta de reflexão e autoconhecimento, baseada no trabalho de Bert Hellinger, para olhares para a tua família com outros olhos. Não substitui acompanhamento psicológico ou médico.</p></details>
+      <details><summary>Ao olhar para isto, não estou a trair a minha família?</summary><p>Não. Constelar não é culpar ninguém nem cortar com a família. É o contrário: dar a cada pessoa o seu lugar e honrar quem veio antes de ti, para poderes seguir o teu caminho sem repetir o que doeu.</p></details>
+      <details><summary>São 250 cartas. Não me vou perder?</summary><p>Não precisas de usar as 250 de uma vez. Começas pelo Guia de 7 Tiragens: escolhes o tema (mãe, pai, dinheiro, relações…) e segues o passo a passo, carta a carta.</p></details>
+      <details><summary>19,90 € não é barato demais? Deve ser fraco.</summary><p>Uma sessão individual de constelação em Portugal custa, em regra, entre 50 e 100 €. Aqui levas o baralho completo, o manual e as tiragens prontas, e usas quantas vezes quiseres. O preço é baixo porque é digital: não há impressão nem envio. E tens 14 dias de garantia para experimentar.</p></details>
+      <details><summary>Já tentei de tudo. Porque é que isto seria diferente?</summary><p>Porque não é mais uma teoria para ler. É uma constelação feita à tua frente, na mesa: tiras as cartas, vês o lugar de cada pessoa do teu sistema e fechas o movimento com a frase certa.</p></details>
+      <details><summary>Sou terapeuta. Os meus clientes vão levar isto a sério?</summary><p>O material é profissional, em alta resolução, pronto a imprimir ou a mostrar no ecrã nas sessões online. O Protocolo para o Terapeuta mostra como conduzir do princípio ao fecho, para atenderes com segurança.</p></details>
       <details><summary>E se eu não gostar?</summary><p>14 dias de garantia incondicional. Se não gostares, devolvemos tudo.</p></details>
     </div>
     <a class="btn" href="/checkout">Quero o baralho completo</a>
